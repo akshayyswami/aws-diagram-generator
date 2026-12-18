@@ -6,12 +6,18 @@
 #             that treats every input the same passes any one-sided test.
 #
 # Every entry has: id, pair, input, expect, reason. Both halves of a pair share the `pair` name.
-# `input` is relative to this directory. The fixture files are written in M1, before the parser,
-# and `measure.py` counts how many exist. M1 also fixes the schema of `expect` and turns the gate
-# on: a miss in either direction exits 1. In M0 `make evals` only checks that this file is
-# well-formed and that every must_catch has its partner.
+# `input` is relative to this directory: a template file, or a folder whose templates all run.
+# `make evals` runs every entry. A miss in either direction, a missing fixture or a key in
+# `expect` that the runner does not know exits 1. How `expect` is read is in docs/DECISIONS.md
+# (2026-12-18, "faults get a schema"): lists of codes, ids and edges must equal what the tool
+# reports, `drawn` as a list means those ids are drawn, and as a number it means exactly that
+# many boxes.
 #
-# Container chains list the frames outermost first. [] means region level, outside any VPC.
+# A folder may hold `limits.json` with tighter caps for the run, so the oversized and too-deep
+# inputs stay small. The "bytes" in `identical_bytes` are the bytes of the canonical IR JSON; M2
+# adds the .drawio file.
+#
+# Container chains list the frames outermost first. [] means outside every frame.
 # "not checked" is the tool saying it could not verify something. It never guesses.
 
 must_catch:
@@ -94,9 +100,9 @@ must_catch:
     input: fixtures/faults/hostile
     expect:
       exit: nonzero
-      not_checked: [too-large, too-deep, unsafe-tag]
+      not_checked: [too-large, too-deep, too-many-resources, unsafe-tag]
       crash: false
-    reason: templates are untrusted. Past a size, depth or resource cap, or with an object tag such as !!python/object, the tool says not checked and exits non-zero. It never hangs, crashes or hands back a partial picture as whole.
+    reason: templates are untrusted. Past a size, depth or resource cap, or with an object tag such as !!python/object, the tool says not checked and exits non-zero. It never hangs, crashes or hands back a partial picture as whole. Every template in the folder must be refused.
 
 must_allow:
   - id: known-types-keep-their-shape
@@ -145,7 +151,7 @@ must_allow:
     input: fixtures/faults/sub-literals.yaml
     expect:
       edges: []
-    reason: ${AWS::Region}, ${Param} and an escaped $${Literal} are not resource references.
+    reason: ${AWS::Region}, ${Param}, a name from the Fn::Sub variable map and the escape ${!Literal} are not resource references. In CloudFormation the escape is ${!Literal}.
 
   - id: unconditional-resource-is-not-marked
     pair: conditions

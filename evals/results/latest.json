@@ -1,11 +1,68 @@
 {
+  "dev_by_stack": {
+    "autoscaling-multi-az-notifications": {
+      "correct": 11,
+      "labelled": 11
+    },
+    "cfn-endpoint-creationpolicy": {
+      "correct": 15,
+      "labelled": 15
+    },
+    "dms-aurora-to-s3": {
+      "correct": 15,
+      "labelled": 15
+    },
+    "ecs-fargate-private-service": {
+      "correct": 3,
+      "labelled": 3
+    },
+    "ecs-fargate-private-vpc": {
+      "correct": 22,
+      "labelled": 22
+    },
+    "efs-automount-ec2": {
+      "correct": 15,
+      "labelled": 15
+    },
+    "elb-guided-asg-rolling-upgrade": {
+      "correct": 4,
+      "labelled": 4
+    },
+    "sam-dotnet8-s3": {
+      "correct": 2,
+      "labelled": 2
+    },
+    "vpc-ec2-multiple-static-ips": {
+      "correct": 4,
+      "labelled": 4
+    },
+    "vpc-find-in-map-azs": {
+      "correct": 14,
+      "labelled": 14
+    }
+  },
+  "dev_containment_correct": 105,
+  "dev_containment_share": 1.0,
+  "dev_extra": 0,
+  "dev_folded_mismatch": 0,
+  "dev_labelled_drawn": 105,
+  "dev_misplaced": 0,
+  "dev_missing": 0,
+  "dev_stacks": 10,
+  "dev_stacks_refused": 0,
+  "dev_type_mismatch": 0,
   "fault_pairs": 10,
+  "faults_allowed": 10,
+  "faults_caught": 10,
   "faults_declared": 20,
-  "faults_run": 0,
-  "faults_with_fixture": 0,
-  "resources_drawn_labeled": 0,
-  "resources_folded_labeled": 0,
-  "stacks_heldout": 0,
-  "stacks_labeled": 0,
-  "status": "M0: structure only. No parser or layout yet, so no figure is measured."
+  "faults_failed": 0,
+  "faults_run": 20,
+  "faults_with_fixture": 20,
+  "heldout_files_frozen": 10,
+  "resources_drawn_labeled": 164,
+  "resources_folded_labeled": 84,
+  "resources_unaccounted": 0,
+  "stacks_heldout": 5,
+  "stacks_labeled": 15,
+  "status": "M1: parser, IR and containment. The faults and the dev stacks are measured. The held-out stacks are frozen and are scored in M3."
 }

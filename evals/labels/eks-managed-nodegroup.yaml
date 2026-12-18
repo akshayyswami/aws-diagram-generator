@@ -1,0 +1,39 @@
+stack: eks-managed-nodegroup
+split: heldout
+resources:
+  VPC: {type: AWS::EC2::VPC, container: []}
+  InternetGateway: {type: AWS::EC2::InternetGateway, container: []}
+  AttachGateway: {type: AWS::EC2::VPCGatewayAttachment, folded: "gateway attachment"}
+  PublicRouteTable: {type: AWS::EC2::RouteTable, container: [VPC]}
+  RouteInternetGateway: {type: AWS::EC2::Route, folded: "route"}
+  PublicSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PublicRouteTableAssociation1: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PublicSubnet2: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  PublicRouteTableAssociation2: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PublicSubnet3: {type: AWS::EC2::Subnet, container: [VPC, Az2]}
+  PublicRouteTableAssociation3: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  EIP1: {type: AWS::EC2::EIP, container: []}
+  NATGateway1: {type: AWS::EC2::NatGateway, container: [VPC, Az0, PublicSubnet1]}
+  EIP2: {type: AWS::EC2::EIP, container: []}
+  NATGateway2: {type: AWS::EC2::NatGateway, container: [VPC, Az1, PublicSubnet2]}
+  EIP3: {type: AWS::EC2::EIP, container: []}
+  NATGateway3: {type: AWS::EC2::NatGateway, container: [VPC, Az2, PublicSubnet3]}
+  PrivateSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PrivateRouteTable1: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateRouteTableAssociation1: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PrivateRoute1: {type: AWS::EC2::Route, folded: "route"}
+  PrivateSubnet2: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  PrivateRouteTable2: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateRouteTableAssociation2: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PrivateRoute2: {type: AWS::EC2::Route, folded: "route"}
+  PrivateSubnet3: {type: AWS::EC2::Subnet, container: [VPC, Az2]}
+  PrivateRouteTable3: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateRouteTableAssociation3: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PrivateRoute3: {type: AWS::EC2::Route, folded: "route"}
+  ControlPlane: {type: AWS::EKS::Cluster, container: [VPC]}
+  EKSClusterRole: {type: AWS::IAM::Role, folded: "IAM plumbing"}
+  ControlPlaneSecurityGroup: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  ControlPlaneSecurityGroupIngress: {type: AWS::EC2::SecurityGroupIngress, folded: "security group rule, drawn as an arrow"}
+  LaunchTemplate: {type: AWS::EC2::LaunchTemplate, container: []}
+  ManagedNodeGroup: {type: AWS::EKS::Nodegroup, container: []}
+  NodeInstanceRole: {type: AWS::IAM::Role, folded: "IAM plumbing"}

@@ -1,0 +1,32 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+  SgA:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Group A
+      VpcId: !Ref Vpc
+  SgB:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Group B
+      VpcId: !Ref Vpc
+  AFromB:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !GetAtt SgA.GroupId
+      SourceSecurityGroupId: !GetAtt SgB.GroupId
+      IpProtocol: tcp
+      FromPort: 443
+      ToPort: 443
+  BFromA:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties:
+      GroupId: !GetAtt SgB.GroupId
+      SourceSecurityGroupId: !GetAtt SgA.GroupId
+      IpProtocol: tcp
+      FromPort: 443
+      ToPort: 443

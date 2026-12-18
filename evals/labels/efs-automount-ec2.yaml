@@ -1,0 +1,20 @@
+stack: efs-automount-ec2
+split: dev
+resources:
+  EFSFileSystem: {type: AWS::EFS::FileSystem, container: []}
+  EFSMountTarget1: {type: AWS::EFS::MountTarget, container: []}
+  EFSMountTarget2: {type: AWS::EFS::MountTarget, container: []}
+  EFSMountTarget3: {type: AWS::EFS::MountTarget, container: []}
+  EFSMountTarget4: {type: AWS::EFS::MountTarget, container: []}
+  CPUAlarmHigh: {type: AWS::CloudWatch::Alarm, container: []}
+  CPUAlarmLow: {type: AWS::CloudWatch::Alarm, container: []}
+  AutoScalingGroup: {type: AWS::AutoScaling::AutoScalingGroup, container: []}
+  InstanceProfile: {type: AWS::IAM::InstanceProfile, folded: IAM plumbing}
+  ScaleDownPolicy: {type: AWS::AutoScaling::ScalingPolicy, container: []}
+  ScaleUpPolicy: {type: AWS::AutoScaling::ScalingPolicy, container: []}
+  ElasticLoadBalancer: {type: AWS::ElasticLoadBalancing::LoadBalancer, container: []}
+  IAMAssumeInstanceRole: {type: AWS::IAM::Role, folded: IAM plumbing}
+  InstanceSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}
+  ELBSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}
+  EFSSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}
+  LaunchConfig: {type: AWS::AutoScaling::LaunchConfiguration, container: []}

@@ -1,0 +1,9 @@
+stack: elb-guided-asg-rolling-upgrade
+split: dev
+resources:
+  WebServerGroup: {type: AWS::AutoScaling::AutoScalingGroup, container: []}
+  LaunchConfig: {type: AWS::AutoScaling::LaunchConfiguration, container: []}
+  ElasticLoadBalancer: {type: AWS::ElasticLoadBalancing::LoadBalancer, container: []}
+  InstanceSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}
+  WebServerInstanceProfile: {type: AWS::IAM::InstanceProfile, folded: IAM plumbing}
+  DescribeHealthRole: {type: AWS::IAM::Role, folded: IAM plumbing}

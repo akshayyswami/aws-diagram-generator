@@ -1,0 +1,10 @@
+stack: sam-python-web-conn
+split: heldout
+resources:
+  getAllItemsFunctionToTableConnector: {type: AWS::Serverless::Connector, container: []}
+  getByIdFunctionToTableConnector: {type: AWS::Serverless::Connector, container: []}
+  putItemFunctionToTableConnector: {type: AWS::Serverless::Connector, container: []}
+  getAllItemsFunction: {type: AWS::Serverless::Function, container: []}
+  getByIdFunction: {type: AWS::Serverless::Function, container: []}
+  putItemFunction: {type: AWS::Serverless::Function, container: []}
+  SampleTable: {type: AWS::Serverless::SimpleTable, container: []}

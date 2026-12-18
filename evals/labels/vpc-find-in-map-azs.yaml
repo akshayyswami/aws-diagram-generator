@@ -1,0 +1,25 @@
+stack: vpc-find-in-map-azs
+split: dev
+resources:
+  VPC: {type: AWS::EC2::VPC, container: []}
+  InternetGateway: {type: AWS::EC2::InternetGateway, container: []}
+  InternetGatewayAttachment: {type: AWS::EC2::VPCGatewayAttachment, folded: gateway attachment}
+  PublicSubnet1: {type: AWS::EC2::Subnet, container: [VPC]}
+  PublicSubnet2: {type: AWS::EC2::Subnet, container: [VPC]}
+  PrivateSubnet1: {type: AWS::EC2::Subnet, container: [VPC]}
+  PrivateSubnet2: {type: AWS::EC2::Subnet, container: [VPC]}
+  NatGateway1EIP: {type: AWS::EC2::EIP, container: []}
+  NatGateway2EIP: {type: AWS::EC2::EIP, container: []}
+  NatGateway1: {type: AWS::EC2::NatGateway, container: [VPC, PublicSubnet1]}
+  NatGateway2: {type: AWS::EC2::NatGateway, container: [VPC, PublicSubnet2]}
+  PublicRouteTable: {type: AWS::EC2::RouteTable, container: [VPC]}
+  DefaultPublicRoute: {type: AWS::EC2::Route, folded: route}
+  PublicSubnet1RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  PublicSubnet2RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  PrivateRouteTable1: {type: AWS::EC2::RouteTable, container: [VPC]}
+  DefaultPrivateRoute1: {type: AWS::EC2::Route, folded: route}
+  PrivateSubnet1RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  PrivateRouteTable2: {type: AWS::EC2::RouteTable, container: [VPC]}
+  DefaultPrivateRoute2: {type: AWS::EC2::Route, folded: route}
+  PrivateSubnet2RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  NoIngressSecurityGroup: {type: AWS::EC2::SecurityGroup, container: [VPC]}

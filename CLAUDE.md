@@ -22,7 +22,7 @@ Private context, if present: `../../briefs/aws-diagram-generator.md`. Read it fo
 
 ## Current milestone
 
-M1: the CloudFormation parser, IR and containment, scored against hand-written labels (update this line as you go). M0 is done: scaffold, spec, 20 planted faults declared in `evals/faults.yaml`, label schema in `docs/SPEC.md`.
+M2: layout bake-off and the `.drawio` writer (update this line as you go). M0 and M1 are done: scaffold, spec, 20 planted faults that now run in `evals/measure.py`, the parser, the IR and containment, 15 labelled stacks with the 5 held-out ones frozen in `evals/heldout.SHA256SUMS`.
 
 Guards for every session:
 

@@ -1,0 +1,14 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Resources": {
+    "Mystery": {
+      "Type": "AWS::Foo::Bar",
+      "Properties": {"Name": "mystery"}
+    },
+    "Widget": {
+      "Type": "Custom::X",
+      "Properties": {"ServiceToken": "arn:aws:lambda:us-east-1:111122223333:function:example"}
+    },
+    "Queue": {"Type": "AWS::SQS::Queue"}
+  }
+}

@@ -1,0 +1,22 @@
+stack: ecs-fargate-public-alb
+split: heldout
+resources:
+  VPC: {type: AWS::EC2::VPC, container: []}
+  PublicSubnetOne: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PublicSubnetTwo: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  InternetGateway: {type: AWS::EC2::InternetGateway, container: []}
+  GatewayAttachement: {type: AWS::EC2::VPCGatewayAttachment, folded: "gateway attachment"}
+  PublicRouteTable: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PublicRoute: {type: AWS::EC2::Route, folded: "route"}
+  PublicSubnetOneRouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PublicSubnetTwoRouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  ECSCluster: {type: AWS::ECS::Cluster, container: []}
+  FargateContainerSecurityGroup: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  EcsSecurityGroupIngressFromPublicALB: {type: AWS::EC2::SecurityGroupIngress, folded: "security group rule, drawn as an arrow"}
+  EcsSecurityGroupIngressFromSelf: {type: AWS::EC2::SecurityGroupIngress, folded: "security group rule, drawn as an arrow"}
+  PublicLoadBalancerSG: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  PublicLoadBalancer: {type: AWS::ElasticLoadBalancingV2::LoadBalancer, container: [VPC]}
+  DummyTargetGroupPublic: {type: AWS::ElasticLoadBalancingV2::TargetGroup, container: [VPC]}
+  PublicLoadBalancerListener: {type: AWS::ElasticLoadBalancingV2::Listener, folded: "listener, drawn as an arrow"}
+  ECSRole: {type: AWS::IAM::Role, folded: "IAM plumbing"}
+  ECSTaskExecutionRole: {type: AWS::IAM::Role, folded: "IAM plumbing"}

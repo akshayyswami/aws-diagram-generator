@@ -1,0 +1,8 @@
+stack: vpc-ec2-multiple-static-ips
+split: dev
+resources:
+  EIP1: {type: AWS::EC2::EIP, container: []}
+  EIPAssoc1: {type: AWS::EC2::EIPAssociation, folded: address association}
+  SSHSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}
+  EC2Instance: {type: AWS::EC2::Instance, container: []}
+  Eth0: {type: AWS::EC2::NetworkInterface, container: []}

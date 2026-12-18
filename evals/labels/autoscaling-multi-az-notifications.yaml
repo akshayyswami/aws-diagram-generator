@@ -1,0 +1,15 @@
+stack: autoscaling-multi-az-notifications
+split: dev
+resources:
+  NotificationTopic: {type: AWS::SNS::Topic, container: []}
+  LaunchTemplate: {type: AWS::EC2::LaunchTemplate, container: []}
+  WebServerGroup: {type: AWS::AutoScaling::AutoScalingGroup, container: []}
+  WebServerScaleUpPolicy: {type: AWS::AutoScaling::ScalingPolicy, container: []}
+  WebServerScaleDownPolicy: {type: AWS::AutoScaling::ScalingPolicy, container: []}
+  CPUAlarmHigh: {type: AWS::CloudWatch::Alarm, container: []}
+  CPUAlarmLow: {type: AWS::CloudWatch::Alarm, container: []}
+  ElasticLoadBalancer: {type: AWS::ElasticLoadBalancingV2::LoadBalancer, container: []}
+  LoadBalancerSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}
+  LoadBalancerListener: {type: AWS::ElasticLoadBalancingV2::Listener, folded: "listener, drawn as an arrow"}
+  TargetGroup: {type: AWS::ElasticLoadBalancingV2::TargetGroup, container: []}
+  InstanceSecurityGroup: {type: AWS::EC2::SecurityGroup, container: []}

@@ -1,0 +1,29 @@
+stack: vpc-managed-nat
+split: heldout
+resources:
+  VPC: {type: AWS::EC2::VPC, container: []}
+  PublicSubnet0: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PublicSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  PrivateSubnet0: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PrivateSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  InternetGateway: {type: AWS::EC2::InternetGateway, container: []}
+  GatewayToInternet: {type: AWS::EC2::VPCGatewayAttachment, folded: "gateway attachment"}
+  PublicRouteTable: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PublicRoute: {type: AWS::EC2::Route, folded: "route"}
+  PublicSubnetRouteTableAssociation0: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PublicSubnetRouteTableAssociation1: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PublicNetworkAcl: {type: AWS::EC2::NetworkAcl, container: []}
+  InboundHTTPPublicNetworkAclEntry: {type: AWS::EC2::NetworkAclEntry, folded: "network ACL rule"}
+  OutboundPublicNetworkAclEntry: {type: AWS::EC2::NetworkAclEntry, folded: "network ACL rule"}
+  PublicSubnetNetworkAclAssociation0: {type: AWS::EC2::SubnetNetworkAclAssociation, folded: "network ACL association"}
+  PublicSubnetNetworkAclAssociation1: {type: AWS::EC2::SubnetNetworkAclAssociation, folded: "network ACL association"}
+  ElasticIP0: {type: AWS::EC2::EIP, container: []}
+  ElasticIP1: {type: AWS::EC2::EIP, container: []}
+  NATGateway0: {type: AWS::EC2::NatGateway, container: [VPC, Az0, PublicSubnet0]}
+  NATGateway1: {type: AWS::EC2::NatGateway, container: [VPC, Az1, PublicSubnet1]}
+  PrivateRouteTable0: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateRouteTable1: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateRouteToInternet0: {type: AWS::EC2::Route, folded: "route"}
+  PrivateRouteToInternet1: {type: AWS::EC2::Route, folded: "route"}
+  PrivateSubnetRouteTableAssociation0: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}
+  PrivateSubnetRouteTableAssociation1: {type: AWS::EC2::SubnetRouteTableAssociation, folded: "route table association"}

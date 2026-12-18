@@ -1,20 +1,26 @@
 """Print ONE JSON object holding every number the README quotes.
 
-M0 state: nothing is measured yet, and this script says so. It reads the two files the later
-milestones are scored against, checks that they are well-formed, and counts them:
+M1 state: the parser, the IR and containment exist, so three things are measured:
 
-* faults.yaml: the planted faults, in pairs (must_catch and must_allow).
-* labels/*.yaml: the hand-written truth for each stack (which frame each resource belongs in).
+* faults.yaml: every planted fault is run against the tool, in pairs (must_catch and must_allow).
+  A miss in either direction, a missing fixture or a key the runner does not know exits 1.
+* labels/*.yaml: the hand-written truth for each stack (which frames each resource sits in). The
+  dev stacks are parsed and scored against it. The held-out stacks are not parsed here: they are
+  frozen with checksums in heldout.SHA256SUMS, and this script only checks that they have not
+  changed. They are scored for the first time in M3.
+* resources_unaccounted: every resource in a template must be drawn, generic or folded. Any other
+  count than 0 exits 1.
 
-M1 adds the parser and scores containment against the labels. M2 adds the layout and scores
-overlaps and edge crossings from the real .drawio file. M3 adds the baselines.
+M2 adds the layout and scores overlaps and edge crossings from the real .drawio file. M3 adds the
+baselines and the held-out run.
 
 The rules do not change:
 
 * Deterministic. Same inputs, same output. No timestamps, no network, no live model calls.
 * One JSON object on stdout, nothing else. `make evals` redirects it to results/latest.json.
-* Fail closed. Exit non-zero if a file is malformed, a must_catch has no must_allow partner,
-  or a number falls below its floor. Never print a good-looking number to cover a failure.
+* Fail closed. Exit non-zero if a file is malformed, a fault is missed, a fixture is missing, a
+  frozen file changed or a number falls below its floor. Never print a good-looking number to
+  cover a failure.
 * Anything that needs a live model is recorded once under evals/baseline/ with the model id and
   the date, and read from there. CI does not re-run it.
 """
@@ -27,12 +33,22 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from harness import containment, frozen
+from harness import faults as fault_runner
 
 EVALS = Path(__file__).resolve().parent
+HELDOUT_SUMS = "heldout.SHA256SUMS"
 
 # Floors for the headline numbers. A real drop trips CI; ordinary noise does not.
-# Empty in M0 because nothing is measured. The fault matrix has no floor: it must be perfect.
-FLOORS: dict[str, float] = {}
+# The fault matrix has no floor: it must be perfect.
+FLOORS: dict[str, float] = {"dev_containment_share": 0.98}
+
+# Counts that must not rise above these. Zero means the number is a gate, not a score.
+CEILINGS: dict[str, float] = {
+    "dev_stacks_refused": 0,
+    "faults_failed": 0,
+    "resources_unaccounted": 0,
+}
 
 FAULT_KEYS = ("id", "pair", "input", "expect", "reason")
 SPLITS = ("dev", "heldout")
@@ -71,6 +87,7 @@ def load_faults(path: Path) -> tuple[list[dict[str, Any]], list[str]]:
             seen_ids.add(fault_id)
             if not isinstance(item["expect"], dict):
                 problems.append(f"{where}: expect must be a mapping")
+                continue
             sides.setdefault(str(item["pair"]), set()).add(side)
             entries.append({**item, "side": side})
 
@@ -100,6 +117,8 @@ def load_labels(directory: Path) -> tuple[list[dict[str, Any]], list[str]]:
             problems.append(f"labels/{name}: split must be one of {', '.join(SPLITS)}")
             continue
         bad = _bad_resources(data["resources"])
+        if data.get("stack") != path.stem:
+            bad.append("`stack` must be the file name without .yaml")
         problems.extend(f"labels/{name}: {message}" for message in bad)
         if not bad:
             labels.append(data)
@@ -129,41 +148,96 @@ def _bad_resources(resources: dict[Any, Any]) -> list[str]:
     return problems
 
 
-def measure(evals: Path = EVALS) -> tuple[dict[str, object], list[str]]:
-    """Return every figure the README quotes and the problems that should fail the run."""
+def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     faults, problems = load_faults(evals / "faults.yaml")
     labels, label_problems = load_labels(evals / "labels")
     problems.extend(label_problems)
+    notes: list[str] = []
+
+    report = fault_runner.run_faults(faults, evals)
+    problems.extend(report.failures)
+    with_fixture = sum(1 for fault in faults if (evals / fault["input"]).exists())
+    if faults and report.run != len(faults):
+        problems.append(f"{len(faults)} faults are declared but {report.run} ran")
+
+    scores, score_problems = containment.score_dev(labels, evals)
+    problems.extend(score_problems)
+    totals = containment.totals(scores)
+    for score in scores:
+        notes.extend(containment.describe(score))
+
+    heldout = sorted(str(lab["stack"]) for lab in labels if lab["split"] == "heldout")
+    frozen_files: set[str] = set()
+    if heldout:
+        frozen_files, frozen_problems = frozen.verify(evals / HELDOUT_SUMS, evals)
+        problems.extend(frozen_problems)
+        problems.extend(
+            f"{name}: the held-out file is not covered by {HELDOUT_SUMS}"
+            for name in frozen.unlisted(frozen_files, heldout)
+        )
 
     drawn = sum(1 for lab in labels for spec in lab["resources"].values() if "container" in spec)
     folded = sum(1 for lab in labels for spec in lab["resources"].values() if "folded" in spec)
     results: dict[str, object] = {
+        "dev_by_stack": {
+            score.stack: {"correct": score.correct, "labelled": score.labelled} for score in scores
+        },
+        "dev_containment_correct": totals.correct,
+        "dev_containment_share": round(totals.share, 4),
+        "dev_extra": totals.extra,
+        "dev_folded_mismatch": totals.folded_mismatch,
+        "dev_labelled_drawn": totals.labelled,
+        "dev_misplaced": totals.misplaced,
+        "dev_missing": totals.missing,
+        "dev_stacks": totals.stacks,
+        "dev_stacks_refused": totals.refused,
+        "dev_type_mismatch": totals.type_mismatch,
         "fault_pairs": len({fault["pair"] for fault in faults}),
+        "faults_allowed": report.allowed,
+        "faults_caught": report.caught,
         "faults_declared": len(faults),
-        "faults_with_fixture": sum(1 for fault in faults if (evals / fault["input"]).exists()),
-        "faults_run": 0,
+        "faults_failed": len(report.failures),
+        "faults_run": report.run,
+        "faults_with_fixture": with_fixture,
+        "heldout_files_frozen": len(frozen_files),
         "resources_drawn_labeled": drawn,
         "resources_folded_labeled": folded,
-        "stacks_heldout": sum(1 for lab in labels if lab["split"] == "heldout"),
+        "resources_unaccounted": totals.unaccounted,
+        "stacks_heldout": len(heldout),
         "stacks_labeled": len(labels),
-        "status": "M0: structure only. No parser or layout yet, so no figure is measured.",
+        "status": (
+            "M1: parser, IR and containment. The faults and the dev stacks are measured. "
+            "The held-out stacks are frozen and are scored in M3."
+        ),
     }
+    return results, problems, notes
+
+
+def measure(evals: Path = EVALS) -> tuple[dict[str, object], list[str]]:
+    """Return every figure the README quotes and the problems that should fail the run."""
+    results, problems, _ = _measure(evals)
     return results, problems
 
 
 def violations(results: dict[str, object]) -> list[str]:
-    """Return a message for every floor that is not met."""
+    """Return a message for every floor that is not met and every ceiling that is passed."""
     problems: list[str] = []
     for key, floor in FLOORS.items():
         value = results.get(key)
         if not isinstance(value, (int, float)) or value < floor:
             problems.append(f"{key}={value!r} is below its floor {floor}")
+    for key, ceiling in CEILINGS.items():
+        value = results.get(key)
+        if not isinstance(value, (int, float)) or value > ceiling:
+            problems.append(f"{key}={value!r} is above its ceiling {ceiling}")
     return problems
 
 
 def main() -> int:
-    results, problems = measure()
+    results, problems, notes = _measure(EVALS)
     problems.extend(violations(results))
+    for note in notes:
+        print(f"evals: dev: {note}", file=sys.stderr)
     for problem in problems:
         print(f"evals: {problem}", file=sys.stderr)
     print(json.dumps(results, indent=2, sort_keys=True))

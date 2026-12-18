@@ -1,0 +1,5 @@
+stack: sam-dotnet8-s3
+split: dev
+resources:
+  S3JsonLoggerFunction: {type: AWS::Serverless::Function, container: []}
+  AppBucket: {type: AWS::S3::Bucket, container: []}

@@ -1,0 +1,7 @@
+stack: ecs-fargate-private-service
+split: dev
+resources:
+  TaskDefinition: {type: AWS::ECS::TaskDefinition, container: []}
+  Service: {type: AWS::ECS::Service, container: []}
+  TargetGroup: {type: AWS::ElasticLoadBalancingV2::TargetGroup, container: []}
+  LoadBalancerRule: {type: AWS::ElasticLoadBalancingV2::ListenerRule, folded: listener rule}

@@ -1,0 +1,15 @@
+# Held-out stacks: sources
+
+These five templates are the held-out split of the placement measure. They were downloaded over HTTPS from raw.githubusercontent.com at the pinned commits below, and each file in `evals/fixtures/stacks/` is the downloaded bytes. Their labels are in `evals/labels/` and everything is frozen with checksums in `evals/heldout.SHA256SUMS`.
+
+Both repositories are published under the Apache-2.0 licence. The licence was taken from the maintainer's brief for this task, and the repositories' own licence files were not downloaded. The top comments of each of the five templates were read and none carries a licence or copyright notice of its own.
+
+The SAM template contains the placeholder `{{cookiecutter.project_name}}` in its description text only. It reads as YAML as it is, so no placeholder was replaced and no file was changed.
+
+| Name | Repository | Commit | Path | Permalink | Licence | Bytes | SHA-256 | Modified |
+|---|---|---|---|---|---|---|---|---|
+| vpc-managed-nat | aws-cloudformation/aws-cloudformation-templates | a0f43bc6d20813052892546f445037cf84c75b54 | `VPC/VPC_With_Managed_NAT_And_Private_Subnet.yaml` | https://github.com/aws-cloudformation/aws-cloudformation-templates/blob/a0f43bc6d20813052892546f445037cf84c75b54/VPC/VPC_With_Managed_NAT_And_Private_Subnet.yaml | Apache-2.0 | 8513 | f18333a2c1b0be7aae1843f04a4e1c93d410643b0ec2df4202b62ae47149b35b | no |
+| eks-managed-nodegroup | aws-cloudformation/aws-cloudformation-templates | a0f43bc6d20813052892546f445037cf84c75b54 | `EKS/template.yaml` | https://github.com/aws-cloudformation/aws-cloudformation-templates/blob/a0f43bc6d20813052892546f445037cf84c75b54/EKS/template.yaml | Apache-2.0 | 12192 | 181dc01d9f515d73e645dcc6fe6d6a062ed50b81eb2afd708027bc4df6a7b6e7 | no |
+| ecs-fargate-public-alb | aws-cloudformation/aws-cloudformation-templates | a0f43bc6d20813052892546f445037cf84c75b54 | `ECS/FargateLaunchType/clusters/public-vpc.yaml` | https://github.com/aws-cloudformation/aws-cloudformation-templates/blob/a0f43bc6d20813052892546f445037cf84c75b54/ECS/FargateLaunchType/clusters/public-vpc.yaml | Apache-2.0 | 11069 | 12380f4a36e1d5cede85f7f6fd7fce3ee28a0d8d89be35c705b650f1db2115d7 | no |
+| nlb-eips | aws-cloudformation/aws-cloudformation-templates | a0f43bc6d20813052892546f445037cf84c75b54 | `ElasticLoadBalancing/NetworkLoadBalancerWithEIPs.yaml` | https://github.com/aws-cloudformation/aws-cloudformation-templates/blob/a0f43bc6d20813052892546f445037cf84c75b54/ElasticLoadBalancing/NetworkLoadBalancerWithEIPs.yaml | Apache-2.0 | 2143 | 04545221e7d1033d804645af7556f6327d47027d675374fe5d9e13d3b4e104d2 | no |
+| sam-python-web-conn | aws/aws-sam-cli-app-templates | db18bc9832f83ea519065b7e7ae24840d04c5a99 | `python3.12/web-conn/{{cookiecutter.project_name}}/template.yaml` | https://github.com/aws/aws-sam-cli-app-templates/blob/db18bc9832f83ea519065b7e7ae24840d04c5a99/python3.12/web-conn/%7B%7Bcookiecutter.project_name%7D%7D/template.yaml | Apache-2.0 | 4884 | e5db60215444b4702f40182341f77549280f656e232f1cae73ab0d130942ee44 | no |

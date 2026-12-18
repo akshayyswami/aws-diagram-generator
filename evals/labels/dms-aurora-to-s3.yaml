@@ -1,0 +1,26 @@
+stack: dms-aurora-to-s3
+split: dev
+resources:
+  VPC: {type: AWS::EC2::VPC, container: []}
+  DBSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  DBSubnet2: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  InternetGateway: {type: AWS::EC2::InternetGateway, container: []}
+  AttachGateway: {type: AWS::EC2::VPCGatewayAttachment, folded: gateway attachment}
+  RouteTable: {type: AWS::EC2::RouteTable, container: [VPC]}
+  Route: {type: AWS::EC2::Route, folded: route}
+  SubnetRouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  SubnetRouteTableAssociation1: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  AuroraDBSubnetGroup: {type: AWS::RDS::DBSubnetGroup, folded: "subnet group, used for placement"}
+  AuroraSecurityGroup: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  AuroraCluster: {type: AWS::RDS::DBCluster, container: [VPC]}
+  AuroraDB: {type: AWS::RDS::DBInstance, container: [VPC]}
+  S3Bucket: {type: AWS::S3::Bucket, container: []}
+  DMSCloudwatchRole: {type: AWS::IAM::Role, folded: IAM plumbing}
+  DMSVpcRole: {type: AWS::IAM::Role, folded: IAM plumbing}
+  S3TargetDMSRole: {type: AWS::IAM::Role, folded: IAM plumbing}
+  DMSReplicationSubnetGroup: {type: AWS::DMS::ReplicationSubnetGroup, container: []}
+  DMSSecurityGroup: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  DMSReplicationInstance: {type: AWS::DMS::ReplicationInstance, container: []}
+  AuroraSourceEndpoint: {type: AWS::DMS::Endpoint, container: []}
+  S3TargetEndpoint: {type: AWS::DMS::Endpoint, container: []}
+  DMSReplicationTask: {type: AWS::DMS::ReplicationTask, container: []}

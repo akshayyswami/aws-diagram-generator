@@ -13,9 +13,15 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # The stacks under evals/fixtures are third-party files kept byte for byte, and their
+      # checksums are recorded, so a fixer must not touch them. Many use CloudFormation tags
+      # such as !Ref, which check-yaml does not know, and some fault fixtures are broken on purpose.
       - id: end-of-file-fixer
+        exclude: ^evals/fixtures/
       - id: trailing-whitespace
+        exclude: ^evals/fixtures/
       - id: check-yaml
+        exclude: ^evals/fixtures/
       - id: check-toml
       - id: check-added-large-files
   - repo: local

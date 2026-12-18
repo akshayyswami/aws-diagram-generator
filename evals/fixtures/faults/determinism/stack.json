@@ -1,0 +1,82 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Parameters": {
+    "Env": {"Type": "String", "Default": "dev"}
+  },
+  "Conditions": {
+    "IsProd": {"Fn::Equals": [{"Ref": "Env"}, "prod"]}
+  },
+  "Resources": {
+    "Vpc": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {"CidrBlock": "10.0.0.0/16"}
+    },
+    "SubnetA": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {"Ref": "Vpc"},
+        "CidrBlock": "10.0.1.0/24",
+        "AvailabilityZone": {"Fn::Select": [0, {"Fn::GetAZs": ""}]}
+      }
+    },
+    "SubnetB": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {"Ref": "Vpc"},
+        "CidrBlock": "10.0.2.0/24",
+        "AvailabilityZone": {"Fn::Select": ["1", {"Fn::GetAZs": ""}]}
+      }
+    },
+    "Sg": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Function group",
+        "VpcId": {"Ref": "Vpc"}
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": []}
+      }
+    },
+    "Bucket": {"Type": "AWS::S3::Bucket"},
+    "Queue": {"Type": "AWS::SQS::Queue"},
+    "Fn": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "python3.12",
+        "Handler": "index.handler",
+        "Role": {"Fn::GetAtt": ["Role", "Arn"]},
+        "Code": {"ZipFile": "def handler(event, context): return 1"},
+        "Environment": {
+          "Variables": {
+            "BUCKET": {"Ref": "Bucket"},
+            "BUCKET_ARN": {"Fn::Sub": "${Bucket.Arn}/data"}
+          }
+        },
+        "VpcConfig": {
+          "SubnetIds": [{"Ref": "SubnetA"}],
+          "SecurityGroupIds": [{"Ref": "Sg"}]
+        }
+      }
+    },
+    "Mapping": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "EventSourceArn": {"Fn::GetAtt": ["Queue", "Arn"]},
+        "FunctionName": {"Ref": "Fn"}
+      }
+    },
+    "Alb": {
+      "Type": "AWS::ElasticLoadBalancingV2::LoadBalancer",
+      "Properties": {
+        "Subnets": [{"Ref": "SubnetA"}, {"Ref": "SubnetB"}]
+      }
+    },
+    "ProdTopic": {
+      "Type": "AWS::SNS::Topic",
+      "Condition": "IsProd"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+stack: cfn-endpoint-creationpolicy
+split: dev
+resources:
+  VPC: {type: AWS::EC2::VPC, container: []}
+  InternetGateway: {type: AWS::EC2::InternetGateway, container: []}
+  InternetGatewayAttachment: {type: AWS::EC2::VPCGatewayAttachment, folded: gateway attachment}
+  CfnEndpoint: {type: AWS::EC2::VPCEndpoint, container: [VPC]}
+  PublicSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PublicSubnet2: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  PrivateSubnet1: {type: AWS::EC2::Subnet, container: [VPC, Az0]}
+  PrivateSubnet2: {type: AWS::EC2::Subnet, container: [VPC, Az1]}
+  PublicRouteTable: {type: AWS::EC2::RouteTable, container: [VPC]}
+  DefaultPublicRoute: {type: AWS::EC2::Route, folded: route}
+  PublicSubnet1RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  PublicSubnet2RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  PrivateRouteTable1: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateSubnet1RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  PrivateRouteTable2: {type: AWS::EC2::RouteTable, container: [VPC]}
+  PrivateSubnet2RouteTableAssociation: {type: AWS::EC2::SubnetRouteTableAssociation, folded: route table association}
+  RootRole: {type: AWS::IAM::Role, folded: IAM plumbing}
+  BastionInstance: {type: AWS::EC2::Instance, container: [VPC, Az0, PublicSubnet1]}
+  BastionSG: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  BastionProfile: {type: AWS::IAM::InstanceProfile, folded: IAM plumbing}
+  PrivateInstance: {type: AWS::EC2::Instance, container: [VPC, Az0, PrivateSubnet1]}
+  PrivateSG: {type: AWS::EC2::SecurityGroup, container: [VPC]}
+  PrivateProfile: {type: AWS::IAM::InstanceProfile, folded: IAM plumbing}
+  EndpointSG: {type: AWS::EC2::SecurityGroup, container: [VPC]}

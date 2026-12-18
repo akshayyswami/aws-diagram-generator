@@ -1,0 +1,2233 @@
+# Generated once: 1 VPC, 2 subnets, 1 security group, 100 functions in the VPC, 100 queues,
+# 100 topics and 96 buckets (400 drawn resources) plus one role (folded).
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+  SubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs ""]
+  Sg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Functions
+      VpcId: !Ref Vpc
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: []
+  Fn000:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue000
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn001:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue001
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn002:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue002
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn003:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue003
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn004:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue004
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn005:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue005
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn006:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue006
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn007:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue007
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn008:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue008
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn009:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue009
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn010:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue010
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn011:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue011
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn012:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue012
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn013:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue013
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn014:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue014
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn015:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue015
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn016:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue016
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn017:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue017
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn018:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue018
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn019:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue019
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn020:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue020
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn021:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue021
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn022:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue022
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn023:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue023
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn024:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue024
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn025:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue025
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn026:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue026
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn027:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue027
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn028:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue028
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn029:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue029
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn030:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue030
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn031:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue031
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn032:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue032
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn033:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue033
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn034:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue034
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn035:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue035
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn036:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue036
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn037:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue037
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn038:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue038
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn039:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue039
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn040:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue040
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn041:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue041
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn042:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue042
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn043:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue043
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn044:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue044
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn045:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue045
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn046:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue046
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn047:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue047
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn048:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue048
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn049:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue049
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn050:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue050
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn051:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue051
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn052:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue052
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn053:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue053
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn054:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue054
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn055:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue055
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn056:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue056
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn057:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue057
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn058:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue058
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn059:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue059
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn060:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue060
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn061:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue061
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn062:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue062
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn063:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue063
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn064:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue064
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn065:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue065
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn066:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue066
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn067:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue067
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn068:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue068
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn069:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue069
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn070:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue070
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn071:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue071
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn072:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue072
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn073:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue073
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn074:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue074
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn075:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue075
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn076:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue076
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn077:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue077
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn078:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue078
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn079:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue079
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn080:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue080
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn081:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue081
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn082:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue082
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn083:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue083
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn084:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue084
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn085:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue085
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn086:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue086
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn087:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue087
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn088:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue088
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn089:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue089
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn090:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue090
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn091:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue091
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn092:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue092
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn093:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue093
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn094:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue094
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn095:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue095
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn096:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue096
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn097:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue097
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn098:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue098
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+        SecurityGroupIds:
+          - !Ref Sg
+  Fn099:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+      Environment:
+        Variables:
+          QUEUE_URL: !Ref Queue099
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref Sg
+  Queue000:
+    Type: AWS::SQS::Queue
+  Topic000:
+    Type: AWS::SNS::Topic
+  Queue001:
+    Type: AWS::SQS::Queue
+  Topic001:
+    Type: AWS::SNS::Topic
+  Queue002:
+    Type: AWS::SQS::Queue
+  Topic002:
+    Type: AWS::SNS::Topic
+  Queue003:
+    Type: AWS::SQS::Queue
+  Topic003:
+    Type: AWS::SNS::Topic
+  Queue004:
+    Type: AWS::SQS::Queue
+  Topic004:
+    Type: AWS::SNS::Topic
+  Queue005:
+    Type: AWS::SQS::Queue
+  Topic005:
+    Type: AWS::SNS::Topic
+  Queue006:
+    Type: AWS::SQS::Queue
+  Topic006:
+    Type: AWS::SNS::Topic
+  Queue007:
+    Type: AWS::SQS::Queue
+  Topic007:
+    Type: AWS::SNS::Topic
+  Queue008:
+    Type: AWS::SQS::Queue
+  Topic008:
+    Type: AWS::SNS::Topic
+  Queue009:
+    Type: AWS::SQS::Queue
+  Topic009:
+    Type: AWS::SNS::Topic
+  Queue010:
+    Type: AWS::SQS::Queue
+  Topic010:
+    Type: AWS::SNS::Topic
+  Queue011:
+    Type: AWS::SQS::Queue
+  Topic011:
+    Type: AWS::SNS::Topic
+  Queue012:
+    Type: AWS::SQS::Queue
+  Topic012:
+    Type: AWS::SNS::Topic
+  Queue013:
+    Type: AWS::SQS::Queue
+  Topic013:
+    Type: AWS::SNS::Topic
+  Queue014:
+    Type: AWS::SQS::Queue
+  Topic014:
+    Type: AWS::SNS::Topic
+  Queue015:
+    Type: AWS::SQS::Queue
+  Topic015:
+    Type: AWS::SNS::Topic
+  Queue016:
+    Type: AWS::SQS::Queue
+  Topic016:
+    Type: AWS::SNS::Topic
+  Queue017:
+    Type: AWS::SQS::Queue
+  Topic017:
+    Type: AWS::SNS::Topic
+  Queue018:
+    Type: AWS::SQS::Queue
+  Topic018:
+    Type: AWS::SNS::Topic
+  Queue019:
+    Type: AWS::SQS::Queue
+  Topic019:
+    Type: AWS::SNS::Topic
+  Queue020:
+    Type: AWS::SQS::Queue
+  Topic020:
+    Type: AWS::SNS::Topic
+  Queue021:
+    Type: AWS::SQS::Queue
+  Topic021:
+    Type: AWS::SNS::Topic
+  Queue022:
+    Type: AWS::SQS::Queue
+  Topic022:
+    Type: AWS::SNS::Topic
+  Queue023:
+    Type: AWS::SQS::Queue
+  Topic023:
+    Type: AWS::SNS::Topic
+  Queue024:
+    Type: AWS::SQS::Queue
+  Topic024:
+    Type: AWS::SNS::Topic
+  Queue025:
+    Type: AWS::SQS::Queue
+  Topic025:
+    Type: AWS::SNS::Topic
+  Queue026:
+    Type: AWS::SQS::Queue
+  Topic026:
+    Type: AWS::SNS::Topic
+  Queue027:
+    Type: AWS::SQS::Queue
+  Topic027:
+    Type: AWS::SNS::Topic
+  Queue028:
+    Type: AWS::SQS::Queue
+  Topic028:
+    Type: AWS::SNS::Topic
+  Queue029:
+    Type: AWS::SQS::Queue
+  Topic029:
+    Type: AWS::SNS::Topic
+  Queue030:
+    Type: AWS::SQS::Queue
+  Topic030:
+    Type: AWS::SNS::Topic
+  Queue031:
+    Type: AWS::SQS::Queue
+  Topic031:
+    Type: AWS::SNS::Topic
+  Queue032:
+    Type: AWS::SQS::Queue
+  Topic032:
+    Type: AWS::SNS::Topic
+  Queue033:
+    Type: AWS::SQS::Queue
+  Topic033:
+    Type: AWS::SNS::Topic
+  Queue034:
+    Type: AWS::SQS::Queue
+  Topic034:
+    Type: AWS::SNS::Topic
+  Queue035:
+    Type: AWS::SQS::Queue
+  Topic035:
+    Type: AWS::SNS::Topic
+  Queue036:
+    Type: AWS::SQS::Queue
+  Topic036:
+    Type: AWS::SNS::Topic
+  Queue037:
+    Type: AWS::SQS::Queue
+  Topic037:
+    Type: AWS::SNS::Topic
+  Queue038:
+    Type: AWS::SQS::Queue
+  Topic038:
+    Type: AWS::SNS::Topic
+  Queue039:
+    Type: AWS::SQS::Queue
+  Topic039:
+    Type: AWS::SNS::Topic
+  Queue040:
+    Type: AWS::SQS::Queue
+  Topic040:
+    Type: AWS::SNS::Topic
+  Queue041:
+    Type: AWS::SQS::Queue
+  Topic041:
+    Type: AWS::SNS::Topic
+  Queue042:
+    Type: AWS::SQS::Queue
+  Topic042:
+    Type: AWS::SNS::Topic
+  Queue043:
+    Type: AWS::SQS::Queue
+  Topic043:
+    Type: AWS::SNS::Topic
+  Queue044:
+    Type: AWS::SQS::Queue
+  Topic044:
+    Type: AWS::SNS::Topic
+  Queue045:
+    Type: AWS::SQS::Queue
+  Topic045:
+    Type: AWS::SNS::Topic
+  Queue046:
+    Type: AWS::SQS::Queue
+  Topic046:
+    Type: AWS::SNS::Topic
+  Queue047:
+    Type: AWS::SQS::Queue
+  Topic047:
+    Type: AWS::SNS::Topic
+  Queue048:
+    Type: AWS::SQS::Queue
+  Topic048:
+    Type: AWS::SNS::Topic
+  Queue049:
+    Type: AWS::SQS::Queue
+  Topic049:
+    Type: AWS::SNS::Topic
+  Queue050:
+    Type: AWS::SQS::Queue
+  Topic050:
+    Type: AWS::SNS::Topic
+  Queue051:
+    Type: AWS::SQS::Queue
+  Topic051:
+    Type: AWS::SNS::Topic
+  Queue052:
+    Type: AWS::SQS::Queue
+  Topic052:
+    Type: AWS::SNS::Topic
+  Queue053:
+    Type: AWS::SQS::Queue
+  Topic053:
+    Type: AWS::SNS::Topic
+  Queue054:
+    Type: AWS::SQS::Queue
+  Topic054:
+    Type: AWS::SNS::Topic
+  Queue055:
+    Type: AWS::SQS::Queue
+  Topic055:
+    Type: AWS::SNS::Topic
+  Queue056:
+    Type: AWS::SQS::Queue
+  Topic056:
+    Type: AWS::SNS::Topic
+  Queue057:
+    Type: AWS::SQS::Queue
+  Topic057:
+    Type: AWS::SNS::Topic
+  Queue058:
+    Type: AWS::SQS::Queue
+  Topic058:
+    Type: AWS::SNS::Topic
+  Queue059:
+    Type: AWS::SQS::Queue
+  Topic059:
+    Type: AWS::SNS::Topic
+  Queue060:
+    Type: AWS::SQS::Queue
+  Topic060:
+    Type: AWS::SNS::Topic
+  Queue061:
+    Type: AWS::SQS::Queue
+  Topic061:
+    Type: AWS::SNS::Topic
+  Queue062:
+    Type: AWS::SQS::Queue
+  Topic062:
+    Type: AWS::SNS::Topic
+  Queue063:
+    Type: AWS::SQS::Queue
+  Topic063:
+    Type: AWS::SNS::Topic
+  Queue064:
+    Type: AWS::SQS::Queue
+  Topic064:
+    Type: AWS::SNS::Topic
+  Queue065:
+    Type: AWS::SQS::Queue
+  Topic065:
+    Type: AWS::SNS::Topic
+  Queue066:
+    Type: AWS::SQS::Queue
+  Topic066:
+    Type: AWS::SNS::Topic
+  Queue067:
+    Type: AWS::SQS::Queue
+  Topic067:
+    Type: AWS::SNS::Topic
+  Queue068:
+    Type: AWS::SQS::Queue
+  Topic068:
+    Type: AWS::SNS::Topic
+  Queue069:
+    Type: AWS::SQS::Queue
+  Topic069:
+    Type: AWS::SNS::Topic
+  Queue070:
+    Type: AWS::SQS::Queue
+  Topic070:
+    Type: AWS::SNS::Topic
+  Queue071:
+    Type: AWS::SQS::Queue
+  Topic071:
+    Type: AWS::SNS::Topic
+  Queue072:
+    Type: AWS::SQS::Queue
+  Topic072:
+    Type: AWS::SNS::Topic
+  Queue073:
+    Type: AWS::SQS::Queue
+  Topic073:
+    Type: AWS::SNS::Topic
+  Queue074:
+    Type: AWS::SQS::Queue
+  Topic074:
+    Type: AWS::SNS::Topic
+  Queue075:
+    Type: AWS::SQS::Queue
+  Topic075:
+    Type: AWS::SNS::Topic
+  Queue076:
+    Type: AWS::SQS::Queue
+  Topic076:
+    Type: AWS::SNS::Topic
+  Queue077:
+    Type: AWS::SQS::Queue
+  Topic077:
+    Type: AWS::SNS::Topic
+  Queue078:
+    Type: AWS::SQS::Queue
+  Topic078:
+    Type: AWS::SNS::Topic
+  Queue079:
+    Type: AWS::SQS::Queue
+  Topic079:
+    Type: AWS::SNS::Topic
+  Queue080:
+    Type: AWS::SQS::Queue
+  Topic080:
+    Type: AWS::SNS::Topic
+  Queue081:
+    Type: AWS::SQS::Queue
+  Topic081:
+    Type: AWS::SNS::Topic
+  Queue082:
+    Type: AWS::SQS::Queue
+  Topic082:
+    Type: AWS::SNS::Topic
+  Queue083:
+    Type: AWS::SQS::Queue
+  Topic083:
+    Type: AWS::SNS::Topic
+  Queue084:
+    Type: AWS::SQS::Queue
+  Topic084:
+    Type: AWS::SNS::Topic
+  Queue085:
+    Type: AWS::SQS::Queue
+  Topic085:
+    Type: AWS::SNS::Topic
+  Queue086:
+    Type: AWS::SQS::Queue
+  Topic086:
+    Type: AWS::SNS::Topic
+  Queue087:
+    Type: AWS::SQS::Queue
+  Topic087:
+    Type: AWS::SNS::Topic
+  Queue088:
+    Type: AWS::SQS::Queue
+  Topic088:
+    Type: AWS::SNS::Topic
+  Queue089:
+    Type: AWS::SQS::Queue
+  Topic089:
+    Type: AWS::SNS::Topic
+  Queue090:
+    Type: AWS::SQS::Queue
+  Topic090:
+    Type: AWS::SNS::Topic
+  Queue091:
+    Type: AWS::SQS::Queue
+  Topic091:
+    Type: AWS::SNS::Topic
+  Queue092:
+    Type: AWS::SQS::Queue
+  Topic092:
+    Type: AWS::SNS::Topic
+  Queue093:
+    Type: AWS::SQS::Queue
+  Topic093:
+    Type: AWS::SNS::Topic
+  Queue094:
+    Type: AWS::SQS::Queue
+  Topic094:
+    Type: AWS::SNS::Topic
+  Queue095:
+    Type: AWS::SQS::Queue
+  Topic095:
+    Type: AWS::SNS::Topic
+  Queue096:
+    Type: AWS::SQS::Queue
+  Topic096:
+    Type: AWS::SNS::Topic
+  Queue097:
+    Type: AWS::SQS::Queue
+  Topic097:
+    Type: AWS::SNS::Topic
+  Queue098:
+    Type: AWS::SQS::Queue
+  Topic098:
+    Type: AWS::SNS::Topic
+  Queue099:
+    Type: AWS::SQS::Queue
+  Topic099:
+    Type: AWS::SNS::Topic
+  Bucket000:
+    Type: AWS::S3::Bucket
+  Bucket001:
+    Type: AWS::S3::Bucket
+  Bucket002:
+    Type: AWS::S3::Bucket
+  Bucket003:
+    Type: AWS::S3::Bucket
+  Bucket004:
+    Type: AWS::S3::Bucket
+  Bucket005:
+    Type: AWS::S3::Bucket
+  Bucket006:
+    Type: AWS::S3::Bucket
+  Bucket007:
+    Type: AWS::S3::Bucket
+  Bucket008:
+    Type: AWS::S3::Bucket
+  Bucket009:
+    Type: AWS::S3::Bucket
+  Bucket010:
+    Type: AWS::S3::Bucket
+  Bucket011:
+    Type: AWS::S3::Bucket
+  Bucket012:
+    Type: AWS::S3::Bucket
+  Bucket013:
+    Type: AWS::S3::Bucket
+  Bucket014:
+    Type: AWS::S3::Bucket
+  Bucket015:
+    Type: AWS::S3::Bucket
+  Bucket016:
+    Type: AWS::S3::Bucket
+  Bucket017:
+    Type: AWS::S3::Bucket
+  Bucket018:
+    Type: AWS::S3::Bucket
+  Bucket019:
+    Type: AWS::S3::Bucket
+  Bucket020:
+    Type: AWS::S3::Bucket
+  Bucket021:
+    Type: AWS::S3::Bucket
+  Bucket022:
+    Type: AWS::S3::Bucket
+  Bucket023:
+    Type: AWS::S3::Bucket
+  Bucket024:
+    Type: AWS::S3::Bucket
+  Bucket025:
+    Type: AWS::S3::Bucket
+  Bucket026:
+    Type: AWS::S3::Bucket
+  Bucket027:
+    Type: AWS::S3::Bucket
+  Bucket028:
+    Type: AWS::S3::Bucket
+  Bucket029:
+    Type: AWS::S3::Bucket
+  Bucket030:
+    Type: AWS::S3::Bucket
+  Bucket031:
+    Type: AWS::S3::Bucket
+  Bucket032:
+    Type: AWS::S3::Bucket
+  Bucket033:
+    Type: AWS::S3::Bucket
+  Bucket034:
+    Type: AWS::S3::Bucket
+  Bucket035:
+    Type: AWS::S3::Bucket
+  Bucket036:
+    Type: AWS::S3::Bucket
+  Bucket037:
+    Type: AWS::S3::Bucket
+  Bucket038:
+    Type: AWS::S3::Bucket
+  Bucket039:
+    Type: AWS::S3::Bucket
+  Bucket040:
+    Type: AWS::S3::Bucket
+  Bucket041:
+    Type: AWS::S3::Bucket
+  Bucket042:
+    Type: AWS::S3::Bucket
+  Bucket043:
+    Type: AWS::S3::Bucket
+  Bucket044:
+    Type: AWS::S3::Bucket
+  Bucket045:
+    Type: AWS::S3::Bucket
+  Bucket046:
+    Type: AWS::S3::Bucket
+  Bucket047:
+    Type: AWS::S3::Bucket
+  Bucket048:
+    Type: AWS::S3::Bucket
+  Bucket049:
+    Type: AWS::S3::Bucket
+  Bucket050:
+    Type: AWS::S3::Bucket
+  Bucket051:
+    Type: AWS::S3::Bucket
+  Bucket052:
+    Type: AWS::S3::Bucket
+  Bucket053:
+    Type: AWS::S3::Bucket
+  Bucket054:
+    Type: AWS::S3::Bucket
+  Bucket055:
+    Type: AWS::S3::Bucket
+  Bucket056:
+    Type: AWS::S3::Bucket
+  Bucket057:
+    Type: AWS::S3::Bucket
+  Bucket058:
+    Type: AWS::S3::Bucket
+  Bucket059:
+    Type: AWS::S3::Bucket
+  Bucket060:
+    Type: AWS::S3::Bucket
+  Bucket061:
+    Type: AWS::S3::Bucket
+  Bucket062:
+    Type: AWS::S3::Bucket
+  Bucket063:
+    Type: AWS::S3::Bucket
+  Bucket064:
+    Type: AWS::S3::Bucket
+  Bucket065:
+    Type: AWS::S3::Bucket
+  Bucket066:
+    Type: AWS::S3::Bucket
+  Bucket067:
+    Type: AWS::S3::Bucket
+  Bucket068:
+    Type: AWS::S3::Bucket
+  Bucket069:
+    Type: AWS::S3::Bucket
+  Bucket070:
+    Type: AWS::S3::Bucket
+  Bucket071:
+    Type: AWS::S3::Bucket
+  Bucket072:
+    Type: AWS::S3::Bucket
+  Bucket073:
+    Type: AWS::S3::Bucket
+  Bucket074:
+    Type: AWS::S3::Bucket
+  Bucket075:
+    Type: AWS::S3::Bucket
+  Bucket076:
+    Type: AWS::S3::Bucket
+  Bucket077:
+    Type: AWS::S3::Bucket
+  Bucket078:
+    Type: AWS::S3::Bucket
+  Bucket079:
+    Type: AWS::S3::Bucket
+  Bucket080:
+    Type: AWS::S3::Bucket
+  Bucket081:
+    Type: AWS::S3::Bucket
+  Bucket082:
+    Type: AWS::S3::Bucket
+  Bucket083:
+    Type: AWS::S3::Bucket
+  Bucket084:
+    Type: AWS::S3::Bucket
+  Bucket085:
+    Type: AWS::S3::Bucket
+  Bucket086:
+    Type: AWS::S3::Bucket
+  Bucket087:
+    Type: AWS::S3::Bucket
+  Bucket088:
+    Type: AWS::S3::Bucket
+  Bucket089:
+    Type: AWS::S3::Bucket
+  Bucket090:
+    Type: AWS::S3::Bucket
+  Bucket091:
+    Type: AWS::S3::Bucket
+  Bucket092:
+    Type: AWS::S3::Bucket
+  Bucket093:
+    Type: AWS::S3::Bucket
+  Bucket094:
+    Type: AWS::S3::Bucket
+  Bucket095:
+    Type: AWS::S3::Bucket

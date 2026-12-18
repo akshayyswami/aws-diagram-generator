@@ -1,0 +1,10 @@
+stack: nlb-eips
+split: heldout
+resources:
+  EIP1: {type: AWS::EC2::EIP, container: []}
+  EIP2: {type: AWS::EC2::EIP, container: []}
+  loadBalancer: {type: AWS::ElasticLoadBalancingV2::LoadBalancer, container: []}
+  FirstEIP: {type: AWS::EC2::EIP, container: []}
+  SecondEIP: {type: AWS::EC2::EIP, container: []}
+  TargetGroup: {type: AWS::ElasticLoadBalancingV2::TargetGroup, container: []}
+  Listener: {type: AWS::ElasticLoadBalancingV2::Listener, folded: "listener, drawn as an arrow"}

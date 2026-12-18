@@ -1,0 +1,52 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Resources:
+  Queue00:
+    Type: AWS::SQS::Queue
+  Queue01:
+    Type: AWS::SQS::Queue
+  Queue02:
+    Type: AWS::SQS::Queue
+  Queue03:
+    Type: AWS::SQS::Queue
+  Queue04:
+    Type: AWS::SQS::Queue
+  Queue05:
+    Type: AWS::SQS::Queue
+  Queue06:
+    Type: AWS::SQS::Queue
+  Queue07:
+    Type: AWS::SQS::Queue
+  Queue08:
+    Type: AWS::SQS::Queue
+  Queue09:
+    Type: AWS::SQS::Queue
+  Queue10:
+    Type: AWS::SQS::Queue
+  Queue11:
+    Type: AWS::SQS::Queue
+  Queue12:
+    Type: AWS::SQS::Queue
+  Queue13:
+    Type: AWS::SQS::Queue
+  Queue14:
+    Type: AWS::SQS::Queue
+  Queue15:
+    Type: AWS::SQS::Queue
+  Queue16:
+    Type: AWS::SQS::Queue
+  Queue17:
+    Type: AWS::SQS::Queue
+  Queue18:
+    Type: AWS::SQS::Queue
+  Queue19:
+    Type: AWS::SQS::Queue
+  Queue20:
+    Type: AWS::SQS::Queue
+  Queue21:
+    Type: AWS::SQS::Queue
+  Queue22:
+    Type: AWS::SQS::Queue
+  Queue23:
+    Type: AWS::SQS::Queue
+  Queue24:
+    Type: AWS::SQS::Queue

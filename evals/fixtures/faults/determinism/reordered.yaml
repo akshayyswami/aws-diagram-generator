@@ -1,0 +1,58 @@
+# Same stack as stack.yaml: resources and keys in another order, long-form functions,
+# flow style in places, and the two subnets listed the other way round.
+Resources:
+  ProdTopic: {Condition: IsProd, Type: AWS::SNS::Topic}
+  Alb:
+    Properties:
+      Subnets: [{Ref: SubnetB}, {Ref: SubnetA}]
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+  Mapping:
+    Properties:
+      FunctionName: {Ref: Fn}
+      EventSourceArn: {"Fn::GetAtt": [Queue, Arn]}
+    Type: AWS::Lambda::EventSourceMapping
+  Fn:
+    Properties:
+      VpcConfig:
+        SecurityGroupIds: [{Ref: Sg}]
+        SubnetIds: [{Ref: SubnetA}]
+      Environment:
+        Variables:
+          BUCKET_ARN: {"Fn::Sub": "${Bucket.Arn}/data"}
+          BUCKET: {Ref: Bucket}
+      Code: {ZipFile: "def handler(event, context): return 1"}
+      Role: {"Fn::GetAtt": [Role, Arn]}
+      Handler: index.handler
+      Runtime: python3.12
+    Type: AWS::Lambda::Function
+  Queue: {Type: AWS::SQS::Queue}
+  Bucket: {Type: AWS::S3::Bucket}
+  Role:
+    Properties:
+      AssumeRolePolicyDocument: {Statement: [], Version: "2012-10-17"}
+    Type: AWS::IAM::Role
+  Sg:
+    Properties:
+      VpcId: {Ref: Vpc}
+      GroupDescription: Function group
+    Type: AWS::EC2::SecurityGroup
+  SubnetB:
+    Properties:
+      AvailabilityZone: {"Fn::Select": [1, {"Fn::GetAZs": ""}]}
+      CidrBlock: 10.0.2.0/24
+      VpcId: {Ref: Vpc}
+    Type: AWS::EC2::Subnet
+  SubnetA:
+    Properties:
+      AvailabilityZone: {"Fn::Select": [0, {"Fn::GetAZs": ""}]}
+      CidrBlock: 10.0.1.0/24
+      VpcId: {Ref: Vpc}
+    Type: AWS::EC2::Subnet
+  Vpc:
+    Properties: {CidrBlock: 10.0.0.0/16}
+    Type: AWS::EC2::VPC
+Conditions:
+  IsProd: {"Fn::Equals": [{Ref: Env}, prod]}
+Parameters:
+  Env: {Default: dev, Type: String}
+AWSTemplateFormatVersion: "2010-09-09"

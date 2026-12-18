@@ -67,9 +67,9 @@ The scorer reads only the `.drawio` file and the labels, never this tool's IR, s
 
 Stacks: **10 dev stacks**, which the code is written with in view and which are a regression check, and **5 held-out stacks**, labelled and frozen with checksums in M1, not opened while building, and scored first in M3. The figure quoted in the README is the held-out first run. Fixes made after it are reported separately and marked "not blind".
 
-Sources are public and licensed, each recorded with URL, commit and licence in `evals/fixtures/SOURCES.md`: the AWS CloudFormation sample templates (Apache-2.0), the AWS SAM CLI app templates (Apache-2.0) and CDK synth output from the AWS CDK examples (Apache-2.0). A source with an unclear licence is skipped.
+Sources are public and licensed, each recorded with URL, commit, licence and checksum in `evals/fixtures/SOURCES.md` (dev) and `evals/fixtures/SOURCES.heldout.md` (held out): the AWS CloudFormation sample templates and the AWS SAM CLI app templates, both Apache-2.0, fetched unmodified at a pinned commit. A source with an unclear licence is skipped. CDK synth output is not in the set yet: it needs `cdk synth`, which this project never runs on its own, so it waits for a go from the maintainer. The SAM share is thin, one dev stack and one held-out stack, because most of the SAM app templates are Jinja files that do not parse as YAML.
 
-What it leaves out: fidelity to the template and tidiness, not beauty and not how draw.io renders the file. Labels are written by hand from the template text before the tool exists, by the author of the parser. The README says so.
+What it leaves out: fidelity to the template and tidiness, not beauty and not how draw.io renders the file. The labels were written from the template text and `docs/labelling.md` by agent sessions before the parser existed, not by hand. The dev labels and the held-out labels came from two different sessions, and the session that wrote the parser did not open either set. The README says so. Because the labels follow the same written rule as the code, the dev figure mostly shows that the code follows the page. The held-out run in M3 is the one that can show a gap, because it contains types the placement tables do not list.
 
 Reproduce: `make evals`.
 
@@ -78,7 +78,7 @@ Reproduce: `make evals`.
 One file per stack in `evals/labels/<stack>.yaml`:
 
 ```yaml
-stack: two-az-web          # file name of the template in evals/fixtures/stacks/
+stack: two-az-web          # the file name without .yaml, in labels/ and in evals/fixtures/stacks/
 split: dev                 # dev or heldout
 resources:
   Vpc: {type: AWS::EC2::VPC, container: []}
@@ -90,7 +90,7 @@ Every resource has either `container` (drawn; the frames outermost first, `[]` f
 
 ## Planted faults
 
-Ten pairs, twenty entries, in `evals/faults.yaml`. Each pair is a hard input and its look-alike that must come out the other way. A miss in either direction fails the run once M1 turns the gate on.
+Ten pairs, twenty entries, in `evals/faults.yaml`. Each pair is a hard input and its look-alike that must come out the other way. A miss in either direction fails the run. The gate has been on since M1.
 
 | Pair | Hard input | Look-alike |
 |---|---|---|
@@ -99,7 +99,7 @@ Ten pairs, twenty entries, in `evals/faults.yaml`. Each pair is a hard input and
 | many-subnets | resource in two AZs sits in the VPC, once | resource in one subnet stays in it |
 | cycle | circular reference reported, no hang | security groups naming each other are valid |
 | cross-stack | `Fn::ImportValue` becomes an external marker | `Ref` to a parameter adds nothing |
-| fn-sub | `${Bucket.Arn}` makes an edge | `${AWS::Region}` and `$${Literal}` do not |
+| fn-sub | `${Bucket.Arn}` makes an edge | `${AWS::Region}` and `${!Literal}` do not |
 | conditions | conditional resource drawn and marked | unconditional resource not marked |
 | event-sources | event source mapping and SAM `Events` make edges | `Lambda::Permission` and `DependsOn` do not |
 | determinism | reordered and reformatted input gives the same bytes | a changed template changes the output |
@@ -110,10 +110,10 @@ Ten pairs, twenty entries, in `evals/faults.yaml`. Each pair is a hard input and
 Vertical slices, one per session. Each ends with `make check` green and a changelog entry.
 
 - M0 (done 2026-12-18): plan, scaffold, this spec, the faults declared in `evals/faults.yaml`, label schema and a `measure.py` that says plainly nothing is measured yet. Acceptance: `make check` green, a hand-edited README figure fails it, a planted em dash fails it.
-- M1: CloudFormation parser to IR: resources, placement rule, edges, folded and generic accounting, input limits. 10 dev and 5 held-out stacks with labels, the fault fixtures, the gate on. Acceptance: containment on the dev stacks measured by `make evals`, all 20 faults pass, `unaccounted` is 0, held-out labels frozen with checksums.
+- M1 (done 2026-12-18): CloudFormation parser to IR: resources, placement rule, edges, folded and generic accounting, input limits. 10 dev and 5 held-out stacks with labels, the fault fixtures, the gate on. Acceptance: containment on the dev stacks measured by `make evals`, all 20 faults pass, `unaccounted` is 0, held-out labels frozen with checksums. Result: all 20 faults run and pass (10 caught, 10 allowed), 105 of 105 labelled dev resources are in the labelled frames, `unaccounted` is 0 on all 153 dev resources, and 10 held-out files are frozen in `evals/heldout.SHA256SUMS`. The dev result is a regression check, not a claim: see "What it leaves out" above. The rules are in `docs/labelling.md` and the choices in `docs/DECISIONS.md`.
 - M2: layout bake-off, keep the winner, `.drawio` writer with AWS shapes and a legend for not-checked and folded items. Acceptance: output passes a structural validator in CI, opens in draw.io locally on every dev stack, overlaps and crossings are measured from the real file.
 - M3: independent scorer, LLM-only and cfn-diagram baselines, first run on the held-out stacks, side-by-side figure. Needs a go for the model run and for downloading cfn-diagram. Acceptance: every contender scored by one script, every README figure in an eval marker.
-- M4: CLI polish (`draw`, `ir`, exit codes), the skill, README with pictures and a demo, `/security-review`, 0.1.0 prepared. Publishing and tagging each need a go.
+- M4: CLI polish (`draw`, exit codes; `ir` exists since M1), the skill, README with pictures and a demo, `/security-review`, 0.1.0 prepared. Publishing and tagging each need a go.
 
 ## Later
 
