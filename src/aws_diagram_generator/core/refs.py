@@ -9,14 +9,12 @@ The walk is iterative, so a deep template cannot overflow the stack.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 Path = tuple[str | int, ...]
 
-_SUB_VARIABLE = re.compile(r"\$\{([^}]*)\}")
 _SECTIONS = ("Properties", "Metadata")
 
 
@@ -43,10 +41,30 @@ def _path_key(path: Path) -> tuple[str, ...]:
     return tuple(str(part) for part in path)
 
 
+def _variables(text: str) -> list[str]:
+    """What sits between each `${` and the next `}`, read in one pass.
+
+    A regular expression for this rescans to the end of the text for every `${` that is never
+    closed, which takes minutes on a megabyte of `${`. Here a missing `}` ends the search, since
+    no later `${` can be closed either.
+    """
+    found: list[str] = []
+    position = 0
+    while True:
+        start = text.find("${", position)
+        if start < 0:
+            return found
+        end = text.find("}", start + 2)
+        if end < 0:
+            return found
+        found.append(text[start + 2 : end])
+        position = end + 1
+
+
 def _sub_names(text: str) -> list[str]:
     names: list[str] = []
-    for match in _SUB_VARIABLE.finditer(text):
-        content = match.group(1).strip()
+    for variable in _variables(text):
+        content = variable.strip()
         if not content or content.startswith("!"):  # ${!Literal} is the escape
             continue
         names.append(content.split(".", 1)[0])

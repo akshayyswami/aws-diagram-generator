@@ -126,3 +126,22 @@ def test_the_result_does_not_depend_on_key_order() -> None:
 def test_properties_that_are_not_a_mapping_do_not_crash() -> None:
     assert scan_resource({"Type": "A", "Properties": "oops"}, IDS, PARAMS).references == ()
     assert scan_resource({"Type": "A", "Properties": None}, IDS, PARAMS).references == ()
+
+
+def test_sub_variables_are_read_as_before() -> None:
+    result = scan({"A": {"Fn::Sub": "x${Bucket}y${Queue.Arn}z${!Literal}w${}v${ Fn }"}})
+    assert sorted(targets(result)) == [("Bucket", "sub"), ("Fn", "sub"), ("Queue", "sub")]
+
+
+def test_an_unclosed_variable_is_ignored_and_an_inner_open_brace_stays_in_the_name() -> None:
+    assert scan({"A": {"Fn::Sub": "${Bucket"}}).references == ()
+    assert targets(scan({"A": {"Fn::Sub": "${${Queue}}"}})) == []
+
+
+def test_a_string_of_open_variables_is_read_in_linear_time() -> None:
+    import time
+
+    started = time.perf_counter()
+    scan({"A": {"Fn::Sub": "${" * 200_000}})
+    scan({"A": {"Fn::Sub": "${a" * 100_000 + "}"}})
+    assert time.perf_counter() - started < 1.5

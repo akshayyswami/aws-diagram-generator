@@ -125,3 +125,93 @@ def test_the_output_does_not_depend_on_the_hash_seed(template: Path) -> None:
         for seed in ("1", "424242")
     }
     assert len(outputs) == 1
+
+
+# --- first-use polish ------------------------------------------------------------------------
+
+
+def test_version_flag() -> None:
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert result.stdout.strip() == __version__
+
+
+def test_the_usage_line_names_the_argument_path() -> None:
+    for command in ("draw", "ir"):
+        result = runner.invoke(app, [command])
+        assert result.exit_code == 2
+        assert "{path}" not in result.output
+        assert "PATH" in result.output
+
+
+def test_a_missing_file_says_so_in_words(tmp_path: Path) -> None:
+    note = load_ir(tmp_path / "nope.yaml").not_checked[0]
+    assert note.code == "unreadable"
+    assert note.detail == "no such file"
+
+
+def test_a_folder_says_so_and_points_at_a_template_file(tmp_path: Path) -> None:
+    note = load_ir(tmp_path).not_checked[0]
+    assert note.code == "unreadable"
+    assert "is a folder" in note.detail
+    assert ".template.json" in note.detail
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root can read any file")
+def test_a_file_that_cannot_be_read_says_permission_denied(tmp_path: Path) -> None:
+    locked = tmp_path / "locked.yaml"
+    locked.write_text(TEMPLATE, encoding="utf-8")
+    locked.chmod(0)
+    try:
+        note = load_ir(locked).not_checked[0]
+    finally:
+        locked.chmod(0o600)
+    assert note.detail == "permission denied"
+
+
+def test_ir_of_a_refused_template_also_says_so_on_stderr(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["ir", str(tmp_path / "nope.yaml")])
+    assert result.exit_code == 1
+    assert "refused: unreadable: no such file" in result.stderr
+    assert json.loads(result.stdout)["refused"] is True
+
+
+def test_ir_output_must_end_in_json_so_a_template_is_never_replaced(template: Path) -> None:
+    before = template.read_text(encoding="utf-8")
+    result = runner.invoke(app, ["ir", str(template), "-o", str(template)])
+    assert result.exit_code == 2
+    assert template.read_text(encoding="utf-8") == before
+
+
+def test_ir_keeps_an_existing_output_that_differs_unless_forced(
+    template: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out.json"
+    out.write_text("mine", encoding="utf-8")
+    kept = runner.invoke(app, ["ir", str(template), "-o", str(out)])
+    assert kept.exit_code == 3
+    assert "--force" in kept.stderr
+    assert out.read_text(encoding="utf-8") == "mine"
+    forced = runner.invoke(app, ["ir", str(template), "-o", str(out), "--force"])
+    assert forced.exit_code == 0
+    assert out.read_text(encoding="utf-8") == load_ir(template).to_json()
+    again = runner.invoke(app, ["ir", str(template), "-o", str(out)])
+    assert again.exit_code == 0
+
+
+def test_ir_does_not_write_through_a_link(template: Path, tmp_path: Path) -> None:
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    out = tmp_path / "out.json"
+    out.symlink_to(victim)
+    result = runner.invoke(app, ["ir", str(template), "-o", str(out), "--force"])
+    assert result.exit_code == 3
+    assert victim.read_text(encoding="utf-8") == "keep"
+
+
+def test_ir_prints_a_logical_id_with_a_lone_surrogate_instead_of_crashing(tmp_path: Path) -> None:
+    path = tmp_path / "odd.json"
+    path.write_text('{"Resources": {"A\\ud800": {"Type": "AWS::SQS::Queue"}}}', encoding="utf-8")
+    result = runner.invoke(app, ["ir", str(path)])
+    assert result.exit_code == 0
+    assert "\\ud800" in result.stdout

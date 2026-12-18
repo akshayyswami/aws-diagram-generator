@@ -40,11 +40,13 @@ The rules do not change:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
+import run_trigger
 import yaml
 from harness import containment, contenders, drawfile, freeze, frozen, layouts, render
 from harness import faults as fault_runner
@@ -56,6 +58,8 @@ EVALS = Path(__file__).resolve().parent
 HELDOUT_SUMS = "heldout.SHA256SUMS"
 RECORD = "baseline/layout-bakeoff.json"
 FROZEN_RECORD = "baseline/frozen-before-heldout.json"
+REDRAW_RECORD = "baseline/heldout-redraw.json"
+TRIGGER_RECORD = "skill-evals/last-run.json"
 ROW_KEYS = ("boxes", "arrows", "overlaps", "crossings")
 
 # Floors for the headline numbers. A real drop trips CI; ordinary noise does not.
@@ -283,6 +287,7 @@ def _frozen(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     """
     results: dict[str, object] = {
         "heldout_files_changed": [],
+        "heldout_files_changed_count": 0,
         "heldout_frozen_on": None,
         "heldout_scorer_unchanged": None,
         "heldout_tool_unchanged": None,
@@ -299,12 +304,115 @@ def _frozen(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     changed = freeze.differences(files, freeze.hashes(evals.parent))
     tool = [line for line in changed if line.startswith("src/")]
     results["heldout_files_changed"] = changed
+    results["heldout_files_changed_count"] = len(changed)
     results["heldout_tool_unchanged"] = not tool
     results["heldout_scorer_unchanged"] = len(tool) == len(changed)
     notes = [
         f"not blind: {line} since the freeze on {results['heldout_frozen_on']}" for line in changed
     ]
     return results, [], notes
+
+
+def _redraw(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
+    """Whether the tool as it is now still draws the held-out stacks as the first run did.
+
+    The record is made by `baseline/check_redraw.py` with Graphviz, which CI does not have. CI
+    checks that the record belongs to this exact tool and that the first-run files are the ones it
+    names. A tool that changed after the record was made is a problem: make the record again.
+    """
+    results: dict[str, object] = {
+        "heldout_redraw_current": None,
+        "heldout_redraw_identical": None,
+        "heldout_redraw_on": None,
+    }
+    path = evals / REDRAW_RECORD
+    if not path.exists():
+        return results, [], []
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        rows: dict[str, dict[str, Any]] = record["files"]
+        tool_files = {str(k): str(v) for k, v in record["tool_files"].items()}
+        results["heldout_redraw_on"] = str(record["date"])
+    except (OSError, ValueError, KeyError, AttributeError):
+        return results, [f"{REDRAW_RECORD} cannot be read"], []
+
+    problems: list[str] = []
+    notes: list[str] = []
+    now = {k: v for k, v in freeze.hashes(evals.parent).items() if k.startswith("src/")}
+    current = now == tool_files
+    results["heldout_redraw_current"] = current
+    if not current:
+        problems.append(
+            f"{REDRAW_RECORD} is stale: the tool changed after it was made. "
+            "Run `uv run python evals/baseline/check_redraw.py`."
+        )
+    for stack, row in sorted(rows.items()):
+        recorded = evals / "baseline" / "runs" / "tool" / f"{stack}.drawio"
+        try:
+            have = hashlib.sha256(recorded.read_bytes()).hexdigest()
+        except OSError:
+            have = None
+        if have != row.get("first_run_sha256"):
+            problems.append(f"{stack}: the first run file is not the one {REDRAW_RECORD} names")
+    different = sorted(stack for stack, row in rows.items() if not row.get("identical"))
+    results["heldout_redraw_identical"] = bool(rows) and not different
+    notes.extend(
+        f"not blind: the tool now draws {stack} differently from the first held-out run"
+        for stack in different
+    )
+    return results, problems, notes
+
+
+def _skill_trigger(evals: Path) -> tuple[dict[str, object], list[str]]:
+    """The recorded trigger run of the skill: how many requests passed, and for which description.
+
+    The run needs a live model, so CI reads the record and does not repeat it. A record made for
+    another description than the one in `skills/` is a problem: the description was edited and the
+    test was not run again.
+    """
+    results: dict[str, object] = {
+        "skill_trigger_cases": None,
+        "skill_trigger_runs": None,
+        "skill_trigger_runs_per_case": None,
+        "skill_trigger_passed": None,
+        "skill_trigger_model": None,
+        "skill_trigger_date": None,
+        "skill_trigger_cost_usd": None,
+        "skill_trigger_skills_visible": None,
+        "skill_trigger_current": None,
+    }
+    path = evals.parent / TRIGGER_RECORD
+    if not path.exists():
+        return results, []
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        cases: dict[str, dict[str, Any]] = record["cases"]
+        results.update(
+            skill_trigger_cases=len(cases),
+            skill_trigger_runs=sum(int(c["runs"]) for c in cases.values()),
+            skill_trigger_runs_per_case=int(record["runs_per_case"]),
+            skill_trigger_passed=sum(int(c["passed"]) for c in cases.values()),
+            skill_trigger_model=str(record["model"]),
+            skill_trigger_date=str(record["date"]),
+            skill_trigger_cost_usd=float(record["cost_usd"]),
+            skill_trigger_skills_visible=len(record["skills_visible_to_the_session"]),
+        )
+        digest = str(record["descriptions_sha256"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return results, [f"{TRIGGER_RECORD} cannot be read"]
+
+    problems: list[str] = []
+    current = digest == run_trigger.description_hash(evals.parent)
+    results["skill_trigger_current"] = current
+    if not current:
+        problems.append(
+            f"{TRIGGER_RECORD} is for another description than skills/ holds: run "
+            "`uv run python evals/run_trigger.py` (it needs the maintainer's go)"
+        )
+    for name, case in sorted(cases.items()):
+        if int(case["passed"]) != int(case["runs"]):
+            problems.append(f"skill trigger {name}: {case['passed']} of {case['runs']} runs passed")
+    return results, problems
 
 
 def _load_ledger(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
@@ -396,6 +504,11 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
 
     record_facts, record_problems = _records(evals)
     problems.extend(record_problems)
+    trigger_results, trigger_problems = _skill_trigger(evals)
+    problems.extend(trigger_problems)
+    redraw_results, redraw_problems, redraw_notes = _redraw(evals)
+    problems.extend(redraw_problems)
+    notes.extend(redraw_notes)
     frozen_results, frozen_problems, frozen_notes = _frozen(evals)
     problems.extend(frozen_problems)
     notes.extend(frozen_notes)
@@ -427,6 +540,8 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
         "fault_pairs": len({fault["pair"] for fault in faults}),
         "contenders": recorded,
         **frozen_results,
+        **redraw_results,
+        **trigger_results,
         **record_facts,
         "faults_allowed": report.allowed,
         "faults_caught": report.caught,

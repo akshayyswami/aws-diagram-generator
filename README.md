@@ -3,11 +3,13 @@
 **Architecture diagrams compiled from your infrastructure code, not imagined by a model.**
 
 [![CI](https://github.com/akshayyswami/aws-diagram-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/akshayyswami/aws-diagram-generator/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/akshayyswami/aws-diagram-generator/blob/main/LICENSE)
 
 A command line tool and agent skill that draws AWS architecture diagrams from CloudFormation templates as editable draw.io files, with VPC, availability zone and subnet frames, and the same picture every time for the same template. CDK works from the synthesized template and SAM templates are read as written.
 
-> Status: pre-alpha. The parser, the intermediate representation, the frame placement, the layout and the `.drawio` writer exist and are measured, and the first held-out run and two baselines are recorded. `aws-diagram-generator draw` writes a diagram. The pictures, the skill and a release come later. `aws-diagram-generator ir` prints what the picture is made from.
+> Status: version 0.1.0 is prepared and not published. Until it is on PyPI, `uv tool install aws-diagram-generator` does not work, and the Quickstart below runs from a clone.
+
+![The tool's drawing of a public AWS sample stack: a VPC frame holding two availability zones and their subnets, resources with draw.io AWS icons, arrows between them, and a legend of the resources that were folded](https://raw.githubusercontent.com/akshayyswami/aws-diagram-generator/main/docs/img/demo-tool.png)
 
 Not affiliated with Amazon Web Services or diagrams.net (draw.io). The tool refers to draw.io's own AWS shape library by name and bundles no icons.
 
@@ -15,7 +17,7 @@ Not affiliated with Amazon Web Services or diagrams.net (draw.io). The tool refe
 
 What is measured: of all the labelled resources in a set of public CloudFormation stacks, the share that end up in the right frame (VPC, availability zone, subnet, or none). Missing and misplaced resources both count against. Next to it: boxes that match no resource, overlapping boxes and crossing arrows.
 
-**Held-out stacks, first run: <!-- eval:contenders.tool.heldout.correct -->59<!-- /eval --> of <!-- eval:contenders.tool.heldout.labelled -->59<!-- /eval --> labelled resources are in the labelled frames (<!-- eval:contenders.tool.heldout.containment:.1% -->100.0%<!-- /eval -->)**, with <!-- eval:contenders.tool.heldout.missing -->0<!-- /eval --> missing, <!-- eval:contenders.tool.heldout.misplaced -->0<!-- /eval --> misplaced and <!-- eval:contenders.tool.heldout.invented -->0<!-- /eval --> boxes that match no resource. The tool was frozen on <!-- eval:heldout_frozen_on -->2026-12-18<!-- /eval -->, before the <!-- eval:stacks_heldout -->5<!-- /eval --> held-out stacks were run, with a hash of every source file in `evals/baseline/frozen-before-heldout.json`. It was run once on them and nothing was changed after the figures were seen. Tool unchanged since the freeze: <!-- eval:heldout_tool_unchanged -->True<!-- /eval -->. Scorer unchanged since the freeze: <!-- eval:heldout_scorer_unchanged -->True<!-- /eval -->. A change to either after the freeze is listed by `make evals` as "not blind", and this figure stays the first run.
+**Held-out stacks, first run: <!-- eval:contenders.tool.heldout.correct -->59<!-- /eval --> of <!-- eval:contenders.tool.heldout.labelled -->59<!-- /eval --> labelled resources are in the labelled frames (<!-- eval:contenders.tool.heldout.containment:.1% -->100.0%<!-- /eval -->)**, with <!-- eval:contenders.tool.heldout.missing -->0<!-- /eval --> missing, <!-- eval:contenders.tool.heldout.misplaced -->0<!-- /eval --> misplaced and <!-- eval:contenders.tool.heldout.invented -->0<!-- /eval --> boxes that match no resource. The tool was frozen on <!-- eval:heldout_frozen_on -->2026-12-18<!-- /eval -->, before the <!-- eval:stacks_heldout -->5<!-- /eval --> held-out stacks were run, with a hash of every source file in `evals/baseline/frozen-before-heldout.json`. It was run once on them, and the figure above is that first run. Scorer unchanged since the freeze: <!-- eval:heldout_scorer_unchanged -->True<!-- /eval -->. Tool unchanged since the freeze: <!-- eval:heldout_tool_unchanged -->False<!-- /eval -->. <!-- eval:heldout_files_changed_count -->11<!-- /eval --> tool files changed or were added after it, and `make evals` lists each as "not blind". They are first-use polish and the fixes from a security review of the tool: the command line and the draw command (an existing output file is kept, a link is never written through, a summary line), a new `safe_io.py` and `__main__.py`, the reader of template files, the time limit for Graphviz, and three parser files (a refusal above 1,500 references or 1,000 imported names, a refusal for a number of more than 4,300 digits, and a one-pass read of `Fn::Sub` that gives the same names as the old one). None was made to change the held-out figure. What shows that the drawings did not change is a second check: the tool as it is now draws all of the held-out stacks to the same bytes as the first run: <!-- eval:heldout_redraw_identical -->True<!-- /eval -->, checked on <!-- eval:heldout_redraw_on -->2026-12-18<!-- /eval --> with Graphviz by `evals/baseline/check_redraw.py`. CI has no Graphviz, so it checks only that this record belongs to the tool as it is: <!-- eval:heldout_redraw_current -->True<!-- /eval -->. The figure above stays the first run.
 
 The same stacks, drawn by each contender and scored by one script that reads nothing but the `.drawio` file and the labels. A box counts as a resource when one line of its label is the logical ID. A frame counts when it holds another box.
 
@@ -64,19 +66,88 @@ CI re-measures every figure in this README on each push and fails if one differs
 
 ## Demo
 
-Side-by-side pictures of one stack, drawn by the model alone, by cfn-diagram and by this tool, arrive with M4.
+One stack, drawn three ways: `ecs-fargate-private-vpc`, an AWS sample template for a Fargate cluster in a VPC with public and private subnets (Apache-2.0, see [evals/fixtures/NOTICE.md](https://github.com/akshayyswami/aws-diagram-generator/blob/main/evals/fixtures/NOTICE.md)). I picked it by size before I looked at any picture: it is the largest of the <!-- eval:dev_stacks -->10<!-- /eval --> development stacks, with <!-- eval:contenders.tool.by_stack.ecs-fargate-private-vpc.labelled -->22<!-- /eval --> labelled resources, and it is not a held-out stack. Each picture is the recorded file that the scorer read, exported with draw.io by `evals/baseline/export_demo.py`.
+
+**This tool.** draw.io's AWS icons, VPC, availability zone and subnet frames, and a legend of the resources it folded (counted, not drawn). The two private subnets are empty because nothing in this stack lives in them.
+
+![This tool's drawing of the stack: icons inside VPC, availability zone and subnet frames, and a legend of folded resources](https://raw.githubusercontent.com/akshayyswami/aws-diagram-generator/main/docs/img/demo-tool.png)
+
+**Model alone**, given the written rule in its prompt. Plain labelled boxes in frames, no icons.
+
+![The model's drawing of the stack: plain labelled boxes inside VPC, availability zone and subnet frames](https://raw.githubusercontent.com/akshayyswami/aws-diagram-generator/main/docs/img/demo-llm-only.png)
+
+**cfn-diagram.** The VPC and each subnet are icons, no frame holds a box, and every reference is an arrow labelled with its property name.
+
+<img src="https://raw.githubusercontent.com/akshayyswami/aws-diagram-generator/main/docs/img/demo-cfn-diagram.png" alt="cfn-diagram's drawing of the stack: a column of icons with arrows labelled by property name running to a single VPC icon" width="420">
+
+By the scorer's counts the tool and the model alone tie on this stack: <!-- eval:contenders.tool.by_stack.ecs-fargate-private-vpc.correct -->22<!-- /eval --> and <!-- eval:contenders.llm-only.by_stack.ecs-fargate-private-vpc.correct -->22<!-- /eval --> of <!-- eval:contenders.tool.by_stack.ecs-fargate-private-vpc.labelled -->22<!-- /eval --> resources in the right frame, <!-- eval:contenders.tool.by_stack.ecs-fargate-private-vpc.crossings -->0<!-- /eval --> and <!-- eval:contenders.llm-only.by_stack.ecs-fargate-private-vpc.crossings -->0<!-- /eval --> crossing arrows, <!-- eval:contenders.tool.by_stack.ecs-fargate-private-vpc.invented -->0<!-- /eval --> and <!-- eval:contenders.llm-only.by_stack.ecs-fargate-private-vpc.invented -->0<!-- /eval --> boxes that match no resource. Those counts do not see an arrow that runs through a box or over a label, and in both pictures some do. cfn-diagram has <!-- eval:contenders.cfn-diagram.by_stack.ecs-fargate-private-vpc.arrows -->52<!-- /eval --> arrows and <!-- eval:contenders.cfn-diagram.by_stack.ecs-fargate-private-vpc.crossings -->53<!-- /eval --> crossings.
 
 ## Quickstart
 
-Coming with v0.1.
+With git and [uv](https://docs.astral.sh/uv/), this draws the sample stack above from a clone:
+
+```bash
+git clone https://github.com/akshayyswami/aws-diagram-generator
+cd aws-diagram-generator
+uv run --no-dev aws-diagram-generator draw evals/fixtures/stacks/ecs-fargate-private-vpc.yaml -o demo.drawio
+```
+
+It prints `wrote demo.drawio` and a summary line, and exits 0. Open the file in draw.io or [diagrams.net](https://app.diagrams.net). Without Graphviz the layout is a nested grid, and the legend in the file says so.
+
+## Install
+
+To draw your own templates, install the command once and point it at one file:
+
+```bash
+uv tool install aws-diagram-generator
+```
+
+```bash
+aws-diagram-generator draw path/to/template.yaml
+```
+
+It needs Python 3.12 or newer, which uv fetches. Two programs are optional and are not part of this tool: Graphviz (`brew install graphviz`) for a layout that avoids crossings, and the draw.io desktop app, only for `--svg` and `--png`.
 
 ## Add it to your agent
 
-Coming with M4, with the skill.
+The tool is two things: the `aws-diagram-generator` command, which reads one template and writes the `.drawio` file, and a skill, a markdown file that tells an agent how to find the template, run the command and report what was not drawn. I loaded the plugin in Claude Code with `claude --plugin-dir` from a local copy and ran the trigger test below there. I did not install it with the two marketplace lines below, and I did not run the whole path (skill, finder, command, answer) in Claude Code end to end: `evals/run_skill_e2e.py` is written for that and has not been run. The notes for other agents follow their documentation as I read it on 2026-12-18. I ran none of them, so check the links.
+
+**Claude Code.** The plugin adds the skill and an `aws-diagram-generator` command that runs the plugin's own pinned copy with uv:
+
+```text
+/plugin marketplace add akshayyswami/aws-diagram-generator
+/plugin install aws-diagram-generator@aws-diagram-generator
+```
+
+**Codex.** Codex reads skills from `.agents/skills/` in a project and `~/.agents/skills/` for every project, and runs one with `$` and its name or from `/skills` ([docs](https://learn.chatgpt.com/docs/build-skills)). Copy `skills/aws-diagram-generator/` from this repo into one of those folders and install the command with `uv tool install aws-diagram-generator`.
+
+**Cursor.** The Cursor skills page (`cursor.com/docs/context/skills`) redirects to [a page that calls the product Grok Build](https://docs.grok.com/build/agents-window/skills). It lists `.agents/skills/` and `.cursor/skills/` in a project, the same two in your home folder, and `/` in the agent chat to run a skill. Copy `skills/aws-diagram-generator/` into one of those folders and install the command as above.
+
+**Any other agent.** The command works on its own, and the skill is plain markdown, so an agent that can read files and run commands can follow it.
 
 ## Use it in Claude Code
 
-Coming with M4.
+Prerequisite: [uv](https://docs.astral.sh/uv/). Graphviz and draw.io are optional, as under Install.
+
+Once: install the plugin with the two lines above, then ask Claude to run `aws-diagram-generator --version`. A version number shows that the command is there. The first run installs the pinned dependencies into `~/.cache/aws-diagram-generator/venv`, which needs the network once.
+
+Each time, ask for the drawing:
+
+```text
+Draw an architecture diagram of the CloudFormation template in this project
+```
+
+or type `/aws-diagram-generator:aws-diagram-generator`. The skill then:
+
+1. finds the template, or uses the file you named, with a script that reads file names and the start of each YAML or JSON file and runs nothing
+2. runs `aws-diagram-generator draw` on it
+3. tells you where the file is, the summary line, and what the legend lists as folded or not checked
+
+It never runs `cdk synth` or `sam build`. For CDK, run `cdk synth` yourself and give it the `.template.json` file in `cdk.out`. It does not pass `--force` unless you ask, so a `.drawio` file you edited is kept: a run that would change it exits 3 and says so.
+
+Everything it writes is the `.drawio` file, named as you asked or after the template in the current folder, and an `.svg` or `.png` beside it if you ask for one.
+
+Whether the skill starts is tested. `skill-evals/` holds <!-- eval:skill_trigger_cases -->7<!-- /eval --> requests: three that should start it and four that should not (write a template, explain one, draw a sequence diagram, debug a failed deploy). `evals/run_trigger.py` ran each <!-- eval:skill_trigger_runs_per_case -->2<!-- /eval --> times through `claude -p` with `<!-- eval:skill_trigger_model -->claude-sonnet-5-5<!-- /eval -->` on <!-- eval:skill_trigger_date -->2026-12-18<!-- /eval -->, in a copy of a small sample project with this plugin and the session's own <!-- eval:skill_trigger_skills_visible -->23<!-- /eval --> skills, and <!-- eval:skill_trigger_passed -->14<!-- /eval --> of <!-- eval:skill_trigger_runs -->14<!-- /eval --> runs did what the case expects, including two of the three requests that do not name the tool. The runs cost an estimated <!-- eval:skill_trigger_cost_usd:.2f -->0.73<!-- /eval --> dollars at list prices. A live model is not run in CI: CI checks that the record was made for the description that is in the skill now (<!-- eval:skill_trigger_current -->True<!-- /eval -->). This tests whether the skill is picked, not what it does afterwards.
 
 ## Configuration
 
@@ -84,9 +155,9 @@ The tool reads no environment variables. Commands:
 
 | Command | What it does |
 |---|---|
-| `aws-diagram-generator version` | Prints the version. |
-| `aws-diagram-generator ir PATH` | Reads one CloudFormation or SAM template (JSON or YAML) and prints the intermediate representation as JSON. Exits 1 if the template is refused. |
-| `aws-diagram-generator draw PATH` | Reads one template and writes a `.drawio` file. Exits 1 if the template is refused, 2 for a bad flag and 3 if something asked for could not be produced. |
+| `aws-diagram-generator --version` | Prints the version. `version` does the same. |
+| `aws-diagram-generator ir PATH` | Reads one CloudFormation or SAM template (JSON or YAML) and prints the intermediate representation as JSON. Exits 1 if the template is refused, and then also prints a `refused: code: reason` line on standard error. |
+| `aws-diagram-generator draw PATH` | Reads one template and writes a `.drawio` file. See the exit codes below. |
 
 Flags of `ir`:
 
@@ -94,7 +165,8 @@ Flags of `ir`:
 |---|---|---|
 | `--account` | off | A 12 digit account ID. Adds an account frame, because a template does not contain one. |
 | `--region` | off | A region name such as `eu-west-1`. Adds a region frame, inside the account frame if both are given. |
-| `--output`, `-o` | standard output | Writes the JSON to this file instead. |
+| `--output`, `-o` | standard output | Writes the JSON to this file instead. It must end in `.json`. |
+| `--force`, `-f` | off | Replace the output file when it exists and differs. Without it the file is kept and the run exits 3. |
 
 Flags of `draw`, which also takes `--account` and `--region` as above:
 
@@ -103,10 +175,22 @@ Flags of `draw`, which also takes `--account` and `--region` as above:
 | `--output`, `-o` | the template's name in the current folder, ending in `.drawio` | Where to write the diagram. It must end in `.drawio`, so a template can never be the output. |
 | `--layout` | `auto` | `auto` uses Graphviz dot if it is installed and otherwise the nested grid, and says so in the legend. `dot` needs Graphviz and writes nothing without it. `grid` never uses Graphviz. |
 | `--svg`, `--png` | off | Also export a picture next to the `.drawio` file with the draw.io desktop app. |
+| `--force`, `-f` | off | Replace the output file when it exists and differs from what would be written. Without it the file is kept and the run exits 3. A file with the same bytes is not a conflict. |
 
-`draw` writes the `.drawio` file and, with `--svg` or `--png`, a file of the same name ending in `.svg` or `.png`. A later run overwrites those and nothing else. It looks for two programs and reads no environment variables: `dot` on the PATH, and draw.io on the PATH as `drawio` or `draw.io` or in its usual install folder.
+`draw` writes the `.drawio` file and, with `--svg` or `--png`, a file of the same name ending in `.svg` or `.png`. Each of the three is replaced only with `--force` when a file of that name exists and holds other bytes. A link, a pipe or a device at one of those names is never written to, with or without `--force`. The export is made in a private folder and copied in, because draw.io follows links when it writes. Standard output holds one `wrote PATH` line for each file written. Standard error holds a `not checked: ...` line for each thing it could not do, and a summary line such as `5 resources: 4 drawn, 1 folded. 2 not checked (no-icon, subnet-unresolved).`, which names the kinds of note and never a name from the template, where "drawn" includes boxes without an icon and the counts of resources add up. It looks for two programs and reads no environment variables: `dot` on the PATH, and draw.io on the PATH as `drawio` or `draw.io` or in its usual install folder.
 
-Input limits, which are not flags yet: 1 MiB of template, 500 resources, 64 levels of nesting.
+Exit codes:
+
+| Command | Code | Meaning |
+|---|---|---|
+| `draw` | 0 | Everything asked for was written. Notes about things not checked do not change this. |
+| `draw` | 1 | The template was refused: unreadable (not a regular file, a folder, no such file), not a template, too large, too deep, too many resources, references or imported names, a number that is too long, or unsafe YAML. The `refused:` line says which. |
+| `draw` | 2 | A bad flag, or an output that does not end in `.drawio`. |
+| `draw` | 3 | Something asked for was not produced: the output exists and differs and there is no `--force`, the output is a link or not a regular file, `--layout dot` without Graphviz, `--svg` or `--png` without draw.io, or a path that cannot be written. |
+| `ir` | 0, 1 or 3 | The IR was printed, the template was refused, or the `-o` file was not written (it exists and differs, or it is a link). |
+| any | 2 | A bad flag or argument, as for `draw`. |
+
+Input limits, which are not flags yet: 1 MiB of template, 500 resources, 64 levels of nesting, 1,500 references between resources (`too-many-edges`) and 1,000 imported names (`too-many-imports`). The last two are far above any real template: the 15 stacks of the evals have at most 21 arrows each. They exist because Graphviz took 2 seconds on 500 resources with 2,000 arrows and ran past 2 minutes with 3,000.
 
 ## Troubleshooting
 
@@ -119,13 +203,27 @@ Input limits, which are not flags yet: 1 MiB of template, 500 resources, 64 leve
 | Exit 3 and `not checked: draw.io not found, wrote the .drawio file only` | `--svg` and `--png` need the draw.io desktop app. | Install draw.io, or open the `.drawio` file in draw.io or diagrams.net yourself. |
 | Exit 3 and `not checked: svg export: draw.io failed: ...` | draw.io printed an error. Only the macOS app has been tried. | The message is draw.io's own. The `.drawio` file was written and is fine. |
 | Exit 2 and `the output must end in .drawio` | A guard, so a template is never overwritten. | Name the output `something.drawio`. |
+| Exit 3 and `not written: X exists, use --force to replace it` | The file is there and differs from what would be written, so it may hold your edits. | Pick another name with `-o`, or pass `--force` if you want it replaced. Drawing the same template again to the same bytes is not a conflict. |
+| Exit 3 and `not written: X is a symbolic link` or `X is not a regular file` | The output name is a link, a pipe or a device. The tool never writes through a link, so a repository cannot point your output at another file. | Pick another name with `-o`, or remove the link yourself. `--force` does not override this. |
+| Exit 1 and `refused: too-many-edges` or `too-many-imports` | The template has more than 1,500 references between resources or 1,000 imported names. | Split the stack, or draw a part of it. The limit is not a flag yet. |
+| Exit 1 and `refused: unreadable: not a regular file` | The path is a pipe, a device or a socket. | Pass a template file. |
+| Exit 1 and `refused: unreadable: no such file`, or `is a folder, not a file` | The path is wrong or is a folder. | Pass one template file. For CDK, run `cdk synth` yourself and pass a `.template.json` file in `cdk.out`. |
+| `not checked: subnet-unresolved`, and a function or instance drawn outside every frame | Its subnets come from a parameter, an import or `Fn::If`, which the tool does not resolve. | Nothing to fix in the tool: the template does not say which subnet. The resource is drawn, outside the frames. |
+| `not checked: vpc-unresolved`, and a security group or subnet drawn outside a VPC frame | Its VPC id is a literal such as `vpc-0123...` or a parameter, not a `Ref` to a VPC in this template. | Nothing to fix: the VPC is not in the file, so there is no frame to put it in. |
+| A dashed grey box named `CDKMetadata` | CDK adds an `AWS::CDK::Metadata` resource to every template it synthesizes, and it has no icon yet. | Ignore it. It is listed as `not checked: no-icon` and is not folded in 0.1.0. |
+| `aws-diagram-generator: uv is required` (exit 2, from the plugin's command) | The plugin runs its own copy with uv. | Install [uv](https://docs.astral.sh/uv/). |
+| In Claude Code, the skill does not start | The description decides, and a request that names neither a template nor a diagram of infrastructure may not match it. | Name the skill: `/aws-diagram-generator:aws-diagram-generator`. |
+| The skill lists `needs_synth` and draws nothing | The project is CDK and has no `cdk.out` folder. | Run `cdk synth` yourself. The skill does not, because that runs your project's code. |
+| Terraform files are listed as not read | 0.1.0 reads CloudFormation, SAM and synthesized CDK only. | Nothing to do yet. |
 | Dashed grey boxes with a label | The type has no icon yet, and the legend lists it as `not checked: no-icon`. | It is drawn in the right frame. It only lacks its icon. |
 
-The full install-and-first-run table arrives with the first release.
+The rows for a folder instead of a file, `subnet-unresolved`, `vpc-unresolved` and `CDKMetadata` were hit in a run of the built package in an empty folder, on a SAM template and a CDK-style template written for that run and not the demo. The overwrite row, the `uv` row and the finder rows are covered by tests. The row for a skill that does not start follows from the trigger test, and none of the Claude Code rows was run end to end.
 
 ## Privacy
 
 By design the tool reads the template you point it at and writes the files you ask for. It makes no network calls and sends nothing anywhere. A test makes any network access fail while a template is read and drawn, so the claim is checked on every push. Two separate programs run on your machine and are not part of this tool: Graphviz `dot`, which `draw` runs when it is installed, and draw.io, which runs only when you pass `--svg` or `--png`. Each is given the diagram through standard input or a file path. What they do on their own is up to them. A template is data: nothing in it is run, and `cdk synth` and `sam build` are never called.
+
+The Claude Code plugin adds two things. Its command installs the locked dependencies with uv the first time it runs, plus the hatchling build tool that builds the package, which is not pinned. Both come from PyPI. After that, drawing uses no network. The skill's finder script reads file names and the first 64 KiB of YAML and JSON files, runs nothing and prints only paths, kinds and sizes. The model in your agent sees those, the summary line and the notes, and reads a template itself only if it chooses to.
 
 ## How it works
 
@@ -144,9 +242,7 @@ The template is the only source of truth: every box exists because a resource ex
 
 ## Limits
 
-Planned for v0.1:
-
-- CloudFormation only, one template per run. Terraform and IAM-granted access edges come in v0.2.
+- CloudFormation, SAM and synthesized CDK output only, one template per run. Terraform and IAM-granted access edges come in v0.2.
 - The tool draws what the template says, not what is deployed. Account and region frames come from flags, because a template does not contain them.
 - It never runs `cdk synth` or any code from your project. For CDK, point it at the synthesized template.
 - SAM's transform is not run. `AWS::Serverless::*` resources are drawn as written.
@@ -160,6 +256,11 @@ Planned for v0.1:
 - The comparison is one run of each contender on small public stacks: one model, with the written rule in its prompt, and cfn-diagram with one command and its defaults. It says nothing about large templates, about a model given no rule, or about other models, and it does not show that the tool beats a model on frames. Each contender is scored by the rule in [docs/labelling.md](docs/labelling.md), which is the rule the tool follows.
 - The layout figures come from <!-- eval:dev_stacks -->10<!-- /eval --> stacks and <!-- eval:layout_grid_arrows -->71<!-- /eval --> arrows. One crossing more or less between two engines is within what a new version of Graphviz or elkjs can change.
 - SVG and PNG come from the draw.io desktop app, which has been run on macOS only.
+- A subnet named like an availability zone of its own VPC (a security review tried a subnet called `us-east-1a` with no zone, next to a subnet placed in that zone) takes the place of the zone's frame, and the subnets of the zone are drawn inside it. A valid logical ID has no hyphen, so this needs a zone named by `Fn::Select`, drawn as `Az0`, and a subnet with that same ID. It has no fault pair yet.
+- Not run on Windows. Python looks for `dot` and draw.io in the current folder first there, which this tool does not guard against.
+- `AWS::CDK::Metadata`, which every synthesized CDK template holds, is a grey box with a `no-icon` note, because the fold table that the labels follow does not list it.
+- The demo stack was picked by size, not by how the pictures look, and on it the model alone does as well as the tool on the counts. The pictures are one stack.
+- The skill's trigger test is <!-- eval:skill_trigger_cases -->7<!-- /eval --> requests and <!-- eval:skill_trigger_runs -->14<!-- /eval --> runs with one model on one small project, and no request in it is a near miss for the skill other than the template questions. It does not show how the skill behaves on your prompts. The skill was not run end to end in Claude Code, and the two marketplace install lines were not run.
 - The aim is correct and clean, not beautiful.
 
 ## License

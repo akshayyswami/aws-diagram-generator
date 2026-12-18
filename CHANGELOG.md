@@ -4,6 +4,37 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-18
+
+### Added (M4: CLI polish, the skill, pictures, 0.1.0 prepared)
+
+- `aws-diagram-generator --version`, `PATH` in the usage lines, and plain words instead of Python exception names when a file cannot be read: no such file, is a folder (with a hint to pass a `.template.json` from `cdk.out` for CDK), permission denied.
+- `draw` keeps an existing `.drawio` file that differs from what it would write and exits 3, unless `--force` or `-f` is given. Drawing the same bytes again is not a conflict. A probe found that a hand-edited output was silently overwritten.
+- `draw` prints a summary line on standard error, such as `5 resources: 4 drawn, 1 folded. 0 not checked.`, and `ir` prints a `refused: code: reason` line on standard error when it refuses a template. The exit codes are documented in the README.
+- The skill, `skills/aws-diagram-generator/SKILL.md`, with `scripts/find_templates.py`, which lists CloudFormation, SAM and synthesized CDK templates under a folder with the standard library only: it runs nothing, follows no symbolic link, and prints paths, kinds and sizes, never file text. CDK projects without `cdk.out` are listed as needing `cdk synth`, which the user runs.
+- The plugin command `bin/aws-diagram-generator`, which runs the plugin's own locked copy with `python -I`, `src/aws_diagram_generator/__main__.py`, and `.claude-plugin/marketplace.json` so the repo is its own marketplace. Tests run it inside a folder that holds a fake package, a bad `uv.toml` and a bad `pyproject.toml`.
+- A trigger test, `evals/run_trigger.py` with 7 cases in `skill-evals/`: 14 live runs on `claude-sonnet-5-5`, 14 passed, recorded in `skill-evals/last-run.json`. `measure.py` reads the record, and a test fails when the description changes after it. `evals/run_skill_e2e.py` judges a full run of the skill in Claude Code; it is written and tested offline and has not been run.
+- The README: three pictures of one development stack drawn by this tool, the model alone and cfn-diagram (`evals/baseline/export_demo.py` makes them from the recorded files), a Quickstart that was run on a clean copy, Install, agent setup, Use it in Claude Code, exit codes, Troubleshooting rows, Privacy and Limits.
+- `evals/baseline/check_redraw.py` and `heldout-redraw.json`: the held-out stacks drawn again by the tool as it is, compared with the files of the first run. 5 of 5 are byte-identical. `measure.py` fails when the record does not belong to the tool as it is.
+
+### Fixed (found by a security review of the whole tree, before 0.1.0)
+
+- A link at the output path is never written through, with or without `--force`: a repository could commit `stack.drawio` as a link to `/dev/zero` (the comparison read it until memory ran out) or to a path that did not exist yet (the tool created it). The output is compared with at most one byte more than the new bytes, opened without following links, and refused when it is not a regular file. A pipe at the output path no longer blocks.
+- `--svg` and `--png` follow the same rule as the `.drawio` file. Before, they replaced an existing file of that name without `--force` and wrote through a link. draw.io is now given a file in a private folder, and the result is copied in by the tool's own guard.
+- A pipe or a device named like a template no longer blocks the tool or the finder script. It is refused as `not a regular file`.
+- `Fn::Sub` is read in one pass. A 1 MB string of `${` took minutes with the old pattern.
+- A reference count above 1,500 or 1,000 imported names is refused (`too-many-edges`, `too-many-imports`), and Graphviz gets 30 seconds, not 120. A 759 KB template with 500 resources and many references took 2 minutes and 4 GB in Graphviz.
+- A number of more than 4,300 digits is refused as `parse-error`, where it was a Python traceback with exit 1, the code for "refused".
+- `ir` no longer crashes on a logical ID that holds a lone surrogate, and `ir -o` follows the `draw` rules: the file must end in `.json`, an existing file that differs is kept without `--force` (new flag), and exit 3 when it was not written.
+- The summary line names the kinds of not-checked notes, so the skill does not have to open the drawing, and the skill says to quote every path, to run `draw` only and not `ir`, and not to open the drawing. The finder script leaves out templates whose names hold shell characters and says how many.
+- The end-to-end runner allows only the finder script by its path and `aws-diagram-generator draw`.
+
+### Changed
+
+- The sdist leaves out `CLAUDE.md`, `.claude`, `.github` and the pre-commit config.
+- The README says that the tool changed after the freeze (11 files, three of them parser files, none of them the placement, the layout or the writer), and what shows that the drawings did not: 5 of 5 held-out drawings are byte-identical to the first run.
+- `SPEC.md` no longer says the skill calls `uvx`: it calls the plugin's own command, because `uvx` run inside the user's project reads that folder's `uv.toml` and `pyproject.toml`.
+
 ### Added (M3: one scorer, two baselines, the first held-out run)
 
 - `evals/harness/score.py`: one scorer for every contender. It reads a `.drawio` file and the labels and nothing else, and gives containment, missing, invented, overlaps and crossings. Containment is "not scored" for a contender that draws no frame holding another box. `evals/measure.py` runs it on the dev stacks drawn with the grid and fails if it disagrees with the IR scorer.

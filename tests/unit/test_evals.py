@@ -586,3 +586,137 @@ def test_an_unreadable_ledger_is_a_problem(tmp_path: Path) -> None:
     (tmp_path / "baseline" / "llm-only.json").write_text("{not json")
     _, problems = measure._records(tmp_path)
     assert any("llm-only.json" in line for line in problems)
+
+
+# --- the held-out drawings, redrawn by the tool as it is now ---------------------------------
+
+
+def make_redraw_tree(root: Path, identical: bool = True) -> Path:
+    """A frozen tree plus a first-run drawing and a redraw record that matches it."""
+    import hashlib
+
+    from harness import freeze
+
+    evals = make_frozen_tree(root)
+    runs = evals / "baseline" / "runs" / "tool"
+    runs.mkdir(parents=True)
+    (runs / "alpha.drawio").write_bytes(b"first")
+    first = hashlib.sha256(b"first").hexdigest()
+    again = first if identical else hashlib.sha256(b"other").hexdigest()
+    record = {
+        "date": "2026-12-19",
+        "tool_files": {k: v for k, v in freeze.hashes(root).items() if k.startswith("src/")},
+        "files": {
+            "alpha": {"first_run_sha256": first, "redrawn_sha256": again, "identical": identical}
+        },
+    }
+    (evals / "baseline" / "heldout-redraw.json").write_text(json.dumps(record))
+    return evals
+
+
+def test_no_redraw_record_means_nothing_to_report(tmp_path: Path) -> None:
+    results, problems, notes = measure._redraw(make_frozen_tree(tmp_path))
+    assert results["heldout_redraw_identical"] is None
+    assert (problems, notes) == ([], [])
+
+
+def test_a_current_identical_redraw_is_reported(tmp_path: Path) -> None:
+    results, problems, notes = measure._redraw(make_redraw_tree(tmp_path))
+    assert results["heldout_redraw_identical"] is True
+    assert results["heldout_redraw_current"] is True
+    assert results["heldout_redraw_on"] == "2026-12-19"
+    assert (problems, notes) == ([], [])
+
+
+def test_a_redraw_that_differs_is_not_blind(tmp_path: Path) -> None:
+    results, problems, notes = measure._redraw(make_redraw_tree(tmp_path, identical=False))
+    assert results["heldout_redraw_identical"] is False
+    assert problems == []
+    assert any("not blind" in note and "alpha" in note for note in notes)
+
+
+def test_a_redraw_record_for_an_older_tool_is_stale(tmp_path: Path) -> None:
+    evals = make_redraw_tree(tmp_path)
+    (tmp_path / "src" / "aws_diagram_generator" / "__init__.py").write_text("a = 2\n")
+    results, problems, _ = measure._redraw(evals)
+    assert results["heldout_redraw_current"] is False
+    assert any("heldout-redraw.json is stale" in line for line in problems)
+
+
+def test_a_swapped_first_run_file_is_a_problem(tmp_path: Path) -> None:
+    evals = make_redraw_tree(tmp_path)
+    (evals / "baseline" / "runs" / "tool" / "alpha.drawio").write_bytes(b"swapped")
+    _, problems, _ = measure._redraw(evals)
+    assert any("alpha" in line and "first run" in line for line in problems)
+
+
+# --- the recorded trigger run of the skill ----------------------------------------------------
+
+
+def make_skill_tree(root: Path, current: bool = True, passed: int = 2) -> Path:
+    """A skill whose description the record was made for, or not, and a record of one case."""
+    import run_trigger
+
+    evals = root / "evals"
+    evals.mkdir(parents=True, exist_ok=True)
+    folder = root / "skills" / "x"
+    folder.mkdir(parents=True)
+    (folder / "SKILL.md").write_text("---\nname: x\ndescription: Use when testing.\n---\n")
+    digest = run_trigger.description_hash(root) if current else "0" * 16
+    record = {
+        "model": "model-1",
+        "date": "2026-12-19",
+        "descriptions_sha256": digest,
+        "cost_usd": 0.5,
+        "runs_per_case": 2,
+        "stopped_early": False,
+        "skills_visible_to_the_session": ["a", "b", "c"],
+        "cases": {
+            "fires-a": {"expects": "fires", "runs": 2, "passed": passed, "errors": 0},
+            "quiet-b": {"expects": "stays quiet", "runs": 2, "passed": 2, "errors": 0},
+        },
+    }
+    (root / "skill-evals").mkdir()
+    (root / "skill-evals" / "last-run.json").write_text(json.dumps(record))
+    return evals
+
+
+def test_no_trigger_record_means_nothing_to_report(tmp_path: Path) -> None:
+    results, problems = measure._skill_trigger(tmp_path / "evals")
+    assert results["skill_trigger_runs"] is None
+    assert problems == []
+
+
+def test_a_current_trigger_record_is_reported(tmp_path: Path) -> None:
+    results, problems = measure._skill_trigger(make_skill_tree(tmp_path))
+    assert problems == []
+    assert results == {
+        "skill_trigger_cases": 2,
+        "skill_trigger_runs": 4,
+        "skill_trigger_runs_per_case": 2,
+        "skill_trigger_passed": 4,
+        "skill_trigger_model": "model-1",
+        "skill_trigger_date": "2026-12-19",
+        "skill_trigger_cost_usd": 0.5,
+        "skill_trigger_skills_visible": 3,
+        "skill_trigger_current": True,
+    }
+
+
+def test_a_failed_case_is_counted_and_reported_as_a_problem(tmp_path: Path) -> None:
+    results, problems = measure._skill_trigger(make_skill_tree(tmp_path, passed=1))
+    assert results["skill_trigger_passed"] == 3
+    assert any("fires-a" in line and "1 of 2" in line for line in problems)
+
+
+def test_a_record_for_another_description_is_stale(tmp_path: Path) -> None:
+    results, problems = measure._skill_trigger(make_skill_tree(tmp_path, current=False))
+    assert results["skill_trigger_current"] is False
+    assert any("another description" in line for line in problems)
+
+
+def test_an_unreadable_trigger_record_is_a_problem(tmp_path: Path) -> None:
+    evals = make_skill_tree(tmp_path)
+    (tmp_path / "skill-evals" / "last-run.json").write_text("{")
+    _, problems = measure._skill_trigger(evals)
+    assert any("cannot be read" in line for line in problems)

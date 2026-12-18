@@ -45,8 +45,30 @@ def _drawio_file(value: Path | None) -> Path | None:
     return value
 
 
+def _json_file(value: Path | None) -> Path | None:
+    if value is not None and value.suffix != ".json":
+        raise typer.BadParameter("the output must end in .json, so a template is never overwritten")
+    return value
+
+
+def _print_version(value: bool) -> None:
+    if value:
+        typer.echo(__version__)
+        raise typer.Exit()
+
+
 @app.callback()
-def main() -> None:
+def main(
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            callback=_print_version,
+            is_eager=True,
+            help="Print the version and exit.",
+        ),
+    ] = False,
+) -> None:
     """aws-diagram-generator command line."""
 
 
@@ -58,7 +80,10 @@ def version() -> None:
 
 @app.command()
 def ir(
-    path: Annotated[Path, typer.Argument(help="A CloudFormation or SAM template (JSON or YAML).")],
+    path: Annotated[
+        Path,
+        typer.Argument(metavar="PATH", help="A CloudFormation or SAM template (JSON or YAML)."),
+    ],
     account: Annotated[
         str | None,
         typer.Option(
@@ -70,22 +95,46 @@ def ir(
         typer.Option(callback=_region, help="Draw a region frame with this name. Off by default."),
     ] = None,
     output: Annotated[
-        Path | None, typer.Option("--output", "-o", help="Write the IR here, not to stdout.")
+        Path | None,
+        typer.Option(
+            "--output",
+            "-o",
+            callback=_json_file,
+            help="Write the IR here, a .json file, not to stdout.",
+        ),
     ] = None,
+    force: Annotated[
+        bool,
+        typer.Option(
+            "--force",
+            "-f",
+            help="Replace the output file if it exists and differs. Off by default.",
+        ),
+    ] = False,
 ) -> None:
-    """Print the IR of a template as JSON. Exit 1 if the template is refused."""
+    """Print the IR of a template as JSON. Exit 1 if refused, 3 if the file was not written."""
     built = load_ir(path, options=Options(account=account, region=region))
-    text = built.to_json()
+    if built.refused:
+        for note in built.not_checked:
+            typer.echo(f"refused: {note.code}: {note.detail}", err=True)
+    # A name in the template can hold a lone surrogate, which no UTF-8 output can carry.
+    data = built.to_json().encode("utf-8", errors="backslashreplace")
     if output is None:
-        typer.echo(text, nl=False)
+        typer.echo(data.decode("utf-8"), nl=False)
     else:
-        output.write_text(text, encoding="utf-8")
+        problem = drawing.place_file(output, data, force)
+        if problem is not None:
+            typer.echo(problem, err=True)
+            raise typer.Exit(3)
     raise typer.Exit(built.exit_code)
 
 
 @app.command()
 def draw(
-    path: Annotated[Path, typer.Argument(help="A CloudFormation or SAM template (JSON or YAML).")],
+    path: Annotated[
+        Path,
+        typer.Argument(metavar="PATH", help="A CloudFormation or SAM template (JSON or YAML)."),
+    ],
     output: Annotated[
         Path | None,
         typer.Option(
@@ -114,13 +163,28 @@ def draw(
     ] = "auto",
     svg: Annotated[bool, typer.Option("--svg", help="Also export an SVG with draw.io.")] = False,
     png: Annotated[bool, typer.Option("--png", help="Also export a PNG with draw.io.")] = False,
+    force: Annotated[
+        bool,
+        typer.Option(
+            "--force",
+            "-f",
+            help="Replace the output file if it exists and differs. Off by default.",
+        ),
+    ] = False,
 ) -> None:
-    """Draw a template as a .drawio file. Exit 1 if refused, 3 if something asked for is missing."""
+    """Draw a template as a .drawio file. Exit 1 if refused, 3 if something asked for is missing.
+
+    An existing output file that differs is kept unless you pass --force.
+    """
     target = output if output is not None else Path(f"{path.stem}.drawio")
     exports = tuple(fmt for fmt, wanted in (("svg", svg), ("png", png)) if wanted)
-    result = drawing.draw(path, target, Options(account=account, region=region), layout, exports)
+    result = drawing.draw(
+        path, target, Options(account=account, region=region), layout, exports, force
+    )
     for line in result.messages:
         typer.echo(line, err=True)
     for written in result.written:
         typer.echo(f"wrote {written}")
+    if result.summary:
+        typer.echo(result.summary, err=True)
     raise typer.Exit(result.exit_code)

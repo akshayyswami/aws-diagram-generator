@@ -44,7 +44,9 @@ The scorer sits outside the pipeline on purpose. It reads the `.drawio` file and
 | `dot.py` | The DOT text to send to Graphviz and the JSON to read back. No text from the template goes into it. |
 | `drawio.py` | The writer: a diagram and its rectangles to an uncompressed `.drawio` file. Labels are plain text. |
 
-`adapters/files.py` reads a file up to the size cap plus one byte and hands the bytes to `build_ir`. `adapters/graphviz.py` runs `dot` (no shell, a time limit, a fixed argument list), `adapters/drawio_cli.py` runs the draw.io desktop program for SVG and PNG, and `adapters/draw.py` ties them together for the `draw` command: it picks the engine, falls back to the grid with a visible note, and returns an exit code.
+`adapters/safe_io.py` opens files without following links or waiting on pipes, reads the type from the open file, and decides whether an output may be written (never through a link or onto a pipe, and not over a different file without `--force`). `adapters/files.py` reads a file through it up to the size cap plus one byte and hands the bytes to `build_ir`. `adapters/graphviz.py` runs `dot` (no shell, a time limit, a fixed argument list), `adapters/drawio_cli.py` runs the draw.io desktop program for SVG and PNG, and `adapters/draw.py` ties them together for the `draw` command: it picks the engine, falls back to the grid with a visible note, and returns an exit code.
+
+The Claude Code plugin sits beside the package, not inside it: `skills/aws-diagram-generator/` holds the skill and `scripts/find_templates.py` (standard library only, reads files and runs nothing), and `bin/aws-diagram-generator` is a shell wrapper that installs this project from its lock file and starts `python -I -m aws_diagram_generator`. Neither is imported by the package.
 
 The eval harness in `evals/harness/` runs the planted faults, scores the dev stacks against the labels, checks the frozen held-out files, and draws the dev stacks. It never parses a held-out stack.
 

@@ -28,6 +28,8 @@ REFUSAL_CODES = frozenset(
         "parse-error",
         "too-deep",
         "too-large",
+        "too-many-edges",
+        "too-many-imports",
         "too-many-resources",
         "unreadable",
         "unsafe-tag",

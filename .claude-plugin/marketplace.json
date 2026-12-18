@@ -1,0 +1,14 @@
+{
+  "name": "aws-diagram-generator",
+  "owner": {
+    "name": "Akshay Swaminathan"
+  },
+  "description": "Architecture diagrams compiled from your infrastructure code, not imagined by a model.",
+  "plugins": [
+    {
+      "name": "aws-diagram-generator",
+      "source": "./",
+      "description": "Draw a CloudFormation, SAM or synthesized CDK template as an editable draw.io diagram, with VPC, availability zone and subnet frames."
+    }
+  ]
+}

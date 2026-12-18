@@ -15,7 +15,7 @@ from aws_diagram_generator.core.diagram import Diagram
 from aws_diagram_generator.core.dot import LayoutError
 from aws_diagram_generator.core.layout import Rect
 
-TIMEOUT_SECONDS = 120
+TIMEOUT_SECONDS = 30
 
 
 class GraphvizError(LayoutError):

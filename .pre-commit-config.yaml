@@ -22,8 +22,10 @@ repos:
         exclude: ^evals/(fixtures|baseline/runs)/
       - id: trailing-whitespace
         exclude: ^evals/(fixtures|baseline/runs)/
+      # skill-evals/sample-project is a small CloudFormation project the trigger test runs in,
+      # so its template uses !Ref like the fixtures do.
       - id: check-yaml
-        exclude: ^evals/fixtures/
+        exclude: ^(evals/fixtures|skill-evals/sample-project)/
       - id: check-toml
       - id: check-added-large-files
   - repo: local

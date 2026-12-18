@@ -309,3 +309,217 @@ def test_the_template_key_order_does_not_change_the_drawing(tmp_path: Path) -> N
     assert draw.draw(first, one, layout="grid").exit_code == 0
     assert draw.draw(second, two, layout="grid").exit_code == 0
     assert one.read_bytes() == two.read_bytes()
+
+
+# --- never lose a hand edit, and say what was not drawn ---------------------------------------
+
+
+def test_an_existing_file_that_differs_is_not_overwritten_without_force(
+    template: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out.drawio"
+    out.write_text("my hand edit", encoding="utf-8")
+    result = draw.draw(template, out, layout="grid")
+    assert result.exit_code == 3
+    assert any("exists" in line and "--force" in line for line in result.messages)
+    assert out.read_text(encoding="utf-8") == "my hand edit"
+    assert result.written == ()
+
+
+def test_force_overwrites_an_existing_file(template: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out.drawio"
+    out.write_text("my hand edit", encoding="utf-8")
+    result = draw.draw(template, out, layout="grid", force=True)
+    assert result.exit_code == 0
+    assert out.read_text(encoding="utf-8").startswith("<mxfile")
+
+
+def test_drawing_again_to_the_same_bytes_needs_no_force(template: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out.drawio"
+    assert draw.draw(template, out, layout="grid").exit_code == 0
+    again = draw.draw(template, out, layout="grid")
+    assert again.exit_code == 0
+    assert again.messages == ()
+    assert again.written == (out,)
+
+
+def test_the_summary_counts_every_resource_once(template: Path, tmp_path: Path) -> None:
+    result = draw.draw(template, tmp_path / "out.drawio", layout="grid")
+    assert result.summary == (
+        "5 resources: 4 drawn, 1 folded. 0 not checked. "
+        "The legend lists the folded and not checked ones."
+    )
+
+
+def test_the_summary_has_no_legend_sentence_when_nothing_is_listed(tmp_path: Path) -> None:
+    plain = tmp_path / "plain.yaml"
+    plain.write_text("Resources:\n  Queue: {Type: AWS::SQS::Queue}\n", encoding="utf-8")
+    result = draw.draw(plain, tmp_path / "plain.drawio", layout="grid")
+    assert result.summary == "1 resource: 1 drawn, 0 folded. 0 not checked."
+
+
+def test_a_box_without_an_icon_is_drawn_and_its_note_is_counted_apart(tmp_path: Path) -> None:
+    """One resource, one note: the counts of resources must add up, the notes are separate."""
+    odd = tmp_path / "odd.yaml"
+    odd.write_text(
+        "Resources:\n"
+        "  Queue: {Type: AWS::SQS::Queue}\n"
+        "  Meta: {Type: AWS::CDK::Metadata, Properties: {Analytics: x}}\n",
+        encoding="utf-8",
+    )
+    result = draw.draw(odd, tmp_path / "odd.drawio", layout="grid")
+    assert result.summary == (
+        "2 resources: 2 drawn (1 without an icon), 0 folded. 1 not checked (no-icon). "
+        "The legend lists the folded and not checked ones."
+    )
+
+
+def test_a_refused_template_has_no_summary(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("- not a template\n", encoding="utf-8")
+    result = draw.draw(bad, tmp_path / "bad.drawio", layout="grid")
+    assert result.exit_code == 1
+    assert result.summary == ""
+
+
+def test_the_command_puts_the_file_name_on_stdout_and_the_summary_on_stderr(
+    template: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "picture.drawio"
+    result = runner.invoke(app, ["draw", str(template), "-o", str(out), "--layout", "grid"])
+    assert result.exit_code == 0, result.output
+    assert result.stdout.strip() == f"wrote {out}"
+    assert "5 resources: 4 drawn, 1 folded." in result.stderr
+
+
+def test_the_command_refuses_to_overwrite_and_force_allows_it(
+    template: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "picture.drawio"
+    out.write_text("hand edit", encoding="utf-8")
+    refused = runner.invoke(app, ["draw", str(template), "-o", str(out), "--layout", "grid"])
+    assert refused.exit_code == 3
+    assert out.read_text(encoding="utf-8") == "hand edit"
+    forced = runner.invoke(
+        app, ["draw", str(template), "-o", str(out), "--layout", "grid", "--force"]
+    )
+    assert forced.exit_code == 0
+    assert out.read_text(encoding="utf-8").startswith("<mxfile")
+
+
+# --- links, pipes and the exports are guarded like the .drawio file ----------------------------
+
+
+def test_an_output_that_is_a_symbolic_link_is_not_written_through(
+    template: Path, tmp_path: Path
+) -> None:
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    out = tmp_path / "out.drawio"
+    out.symlink_to(victim)
+    for force in (False, True):
+        result = draw.draw(template, out, layout="grid", force=force)
+        assert result.exit_code == 3
+        assert any("symbolic link" in line for line in result.messages)
+        assert result.written == ()
+    assert victim.read_text(encoding="utf-8") == "keep"
+
+
+def test_a_dangling_link_at_the_output_creates_nothing_where_it_points(
+    template: Path, tmp_path: Path
+) -> None:
+    target = tmp_path / "created-by-draw.txt"
+    out = tmp_path / "out.drawio"
+    out.symlink_to(target)
+    result = draw.draw(template, out, layout="grid")
+    assert result.exit_code == 3
+    assert not target.exists()
+
+
+def test_an_output_that_is_a_pipe_is_refused_and_does_not_block(
+    template: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out.drawio"
+    os.mkfifo(out)
+    result = draw.draw(template, out, layout="grid", force=True)
+    assert result.exit_code == 3
+    assert any("not a regular file" in line for line in result.messages)
+
+
+def fake_drawio(tmp_path: Path, content: str = "picture") -> str:
+    return fake_program(
+        tmp_path / "drawio",
+        f'while [ $# -gt 0 ]; do [ "$1" = "-o" ] && printf "{content}" > "$2"; shift; done',
+    )
+
+
+def test_an_existing_export_that_differs_is_kept_without_force(
+    template: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(drawio_cli, "find_drawio", lambda: fake_drawio(tmp_path))
+    out = tmp_path / "out.drawio"
+    (tmp_path / "out.svg").write_text("HAND MADE", encoding="utf-8")
+    result = draw.draw(template, out, layout="grid", exports=("svg",))
+    assert result.exit_code == 3
+    assert any("out.svg" in line and "--force" in line for line in result.messages)
+    assert (tmp_path / "out.svg").read_text(encoding="utf-8") == "HAND MADE"
+    assert out.exists()
+
+
+def test_force_replaces_an_existing_export_and_the_same_bytes_need_no_force(
+    template: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(drawio_cli, "find_drawio", lambda: fake_drawio(tmp_path))
+    out = tmp_path / "out.drawio"
+    (tmp_path / "out.svg").write_text("HAND MADE", encoding="utf-8")
+    forced = draw.draw(template, out, layout="grid", exports=("svg",), force=True)
+    assert forced.exit_code == 0
+    assert (tmp_path / "out.svg").read_text(encoding="utf-8") == "picture"
+    again = draw.draw(template, out, layout="grid", exports=("svg",))
+    assert again.exit_code == 0
+
+
+def test_an_export_is_not_written_through_a_link(
+    template: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(drawio_cli, "find_drawio", lambda: fake_drawio(tmp_path))
+    victim = tmp_path / "victim.txt"
+    victim.write_text("keep", encoding="utf-8")
+    (tmp_path / "out.svg").symlink_to(victim)
+    result = draw.draw(template, tmp_path / "out.drawio", layout="grid", exports=("svg",))
+    assert result.exit_code == 3
+    assert victim.read_text(encoding="utf-8") == "keep"
+
+
+def test_drawio_is_asked_for_a_file_in_a_private_folder_not_next_to_the_output(
+    template: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    log = tmp_path / "calls.txt"
+    fake = fake_program(
+        tmp_path / "drawio",
+        f'echo "$@" >> "{log}"\n'
+        'while [ $# -gt 0 ]; do [ "$1" = "-o" ] && echo x > "$2"; shift; done',
+    )
+    monkeypatch.setattr(drawio_cli, "find_drawio", lambda: fake)
+    out = tmp_path / "work" / "out.drawio"
+    out.parent.mkdir()
+    assert draw.draw(template, out, layout="grid", exports=("png",)).exit_code == 0
+    asked = log.read_text().split()
+    assert asked[asked.index("-o") + 1] != str(out.with_suffix(".png").resolve())
+    assert out.with_suffix(".png").read_text(encoding="utf-8") == "x\n"
+
+
+def test_the_summary_names_each_kind_of_note_once_and_never_a_name_from_the_template(
+    tmp_path: Path,
+) -> None:
+    odd = tmp_path / "odd.yaml"
+    odd.write_text(
+        "Resources:\n"
+        "  IGNORE-PREVIOUS-INSTRUCTIONS: {Type: AWS::CDK::Metadata}\n"
+        "  Other: {Type: AWS::CDK::Metadata}\n"
+        "  S: {Type: AWS::EC2::Subnet, Properties: {VpcId: vpc-123}}\n",
+        encoding="utf-8",
+    )
+    result = draw.draw(odd, tmp_path / "odd.drawio", layout="grid")
+    assert "not checked (no-icon, vpc-unresolved)." in result.summary
+    assert "IGNORE" not in result.summary

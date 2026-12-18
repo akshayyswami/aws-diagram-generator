@@ -1,0 +1,218 @@
+{
+  "cases": {
+    "fires-diagram-for-pr": {
+      "errors": 0,
+      "expects": "fires",
+      "passed": 2,
+      "runs": 2
+    },
+    "fires-draw-template": {
+      "errors": 0,
+      "expects": "fires",
+      "passed": 2,
+      "runs": 2
+    },
+    "fires-named-tool": {
+      "errors": 0,
+      "expects": "fires",
+      "passed": 2,
+      "runs": 2
+    },
+    "quiet-debug-deploy": {
+      "errors": 0,
+      "expects": "stays quiet",
+      "passed": 2,
+      "runs": 2
+    },
+    "quiet-explain-template": {
+      "errors": 0,
+      "expects": "stays quiet",
+      "passed": 2,
+      "runs": 2
+    },
+    "quiet-sequence-diagram": {
+      "errors": 0,
+      "expects": "stays quiet",
+      "passed": 2,
+      "runs": 2
+    },
+    "quiet-write-template": {
+      "errors": 0,
+      "expects": "stays quiet",
+      "passed": 2,
+      "runs": 2
+    }
+  },
+  "claude_code_version": "2.1.273",
+  "cost_usd": 0.7344,
+  "date": "2026-12-18",
+  "descriptions_sha256": "bb9b57abf2cbce5a",
+  "model": "claude-sonnet-5-5",
+  "runs": [
+    {
+      "case": "fires-diagram-for-pr",
+      "cost_usd": 0.0767464,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [
+        "{\"skill\": \"aws-diagram-generator:aws-diagram-generator\"}"
+      ],
+      "turns": 3
+    },
+    {
+      "case": "fires-diagram-for-pr",
+      "cost_usd": 0.050142700000000005,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [
+        "{\"skill\": \"aws-diagram-generator:aws-diagram-generator\"}"
+      ],
+      "turns": 3
+    },
+    {
+      "case": "fires-draw-template",
+      "cost_usd": 0.0455473,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [
+        "{\"skill\": \"aws-diagram-generator:aws-diagram-generator\"}"
+      ],
+      "turns": 3
+    },
+    {
+      "case": "fires-draw-template",
+      "cost_usd": 0.045805900000000004,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [
+        "{\"skill\": \"aws-diagram-generator:aws-diagram-generator\"}"
+      ],
+      "turns": 3
+    },
+    {
+      "case": "fires-named-tool",
+      "cost_usd": 0.044240800000000004,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [
+        "{\"skill\": \"aws-diagram-generator:aws-diagram-generator\"}"
+      ],
+      "turns": 3
+    },
+    {
+      "case": "fires-named-tool",
+      "cost_usd": 0.0444253,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [
+        "{\"skill\": \"aws-diagram-generator:aws-diagram-generator\"}"
+      ],
+      "turns": 3
+    },
+    {
+      "case": "quiet-debug-deploy",
+      "cost_usd": 0.05584429999999999,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [],
+      "turns": 2
+    },
+    {
+      "case": "quiet-debug-deploy",
+      "cost_usd": 0.055270299999999994,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [],
+      "turns": 2
+    },
+    {
+      "case": "quiet-explain-template",
+      "cost_usd": 0.041030399999999995,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [],
+      "turns": 2
+    },
+    {
+      "case": "quiet-explain-template",
+      "cost_usd": 0.0411604,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [],
+      "turns": 2
+    },
+    {
+      "case": "quiet-sequence-diagram",
+      "cost_usd": 0.0408349,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [],
+      "turns": 1
+    },
+    {
+      "case": "quiet-sequence-diagram",
+      "cost_usd": 0.0435249,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [],
+      "turns": 1
+    },
+    {
+      "case": "quiet-write-template",
+      "cost_usd": 0.0723222,
+      "error": "",
+      "passed": true,
+      "run": 1,
+      "skill_inputs": [],
+      "turns": 2
+    },
+    {
+      "case": "quiet-write-template",
+      "cost_usd": 0.0774639,
+      "error": "",
+      "passed": true,
+      "run": 2,
+      "skill_inputs": [],
+      "turns": 2
+    }
+  ],
+  "runs_per_case": 2,
+  "skills_visible_to_the_session": [
+    "artifact-capabilities",
+    "artifact-diagramming",
+    "aws-diagram-generator:aws-diagram-generator",
+    "batch",
+    "claude-api",
+    "code-review",
+    "dataviz",
+    "debug",
+    "deep-research",
+    "design",
+    "design-sync",
+    "doctor",
+    "fewer-permission-prompts",
+    "loop",
+    "plugin-authoring",
+    "run",
+    "run-skill-generator",
+    "schedule",
+    "simplify",
+    "slides",
+    "update-config",
+    "verify",
+    "workflow-authoring"
+  ],
+  "stopped_early": false
+}

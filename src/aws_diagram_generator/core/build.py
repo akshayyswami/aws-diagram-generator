@@ -155,6 +155,18 @@ def build_ir(data: bytes, limits: Limits = DEFAULT_LIMITS, options: Options | No
 
     edges, edge_notes = derive_edges(nodes)
     externals, external_notes = derive_externals(nodes)
+    if len(edges) > limits.max_edges:
+        return _refused(
+            "too-many-edges",
+            f"{len(edges)} references between resources, the limit is {limits.max_edges}",
+            options,
+        )
+    if len(externals) > limits.max_externals:
+        return _refused(
+            "too-many-imports",
+            f"{len(externals)} imported names, the limit is {limits.max_externals}",
+            options,
+        )
     notes.extend(edge_notes)
     notes.extend(external_notes)
     notes.extend(find_cycles(nodes))

@@ -173,3 +173,10 @@ def test_a_refusal_names_where_and_why_without_echoing_the_input() -> None:
     assert isinstance(result, Refusal)
     assert "line 2" in result.detail
     assert "os.system" not in result.detail
+
+
+@pytest.mark.parametrize("kind", ["json", "yaml"])
+def test_a_huge_integer_is_refused_not_a_crash(kind: str) -> None:
+    digits = "9" * 5000
+    text = '{"Resources": {}, "N": ' + digits + "}" if kind == "json" else "N: " + digits + "\n"
+    assert refusal_code(text) == "parse-error"

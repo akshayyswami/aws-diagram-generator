@@ -60,3 +60,18 @@ def test_a_missing_fixed_file_is_left_out_not_a_crash(tmp_path: Path) -> None:
     make_tree(tmp_path)
     (tmp_path / freeze.FIXED_FILES[0]).unlink()
     assert freeze.FIXED_FILES[0] not in freeze.hashes(tmp_path)
+
+
+def test_a_redraw_is_identical_when_every_file_has_the_same_bytes() -> None:
+    first = {"a": b"one", "b": b"two"}
+    rows = freeze.redraw_rows(first, dict(first))
+    assert [row["identical"] for row in rows.values()] == [True, True]
+    assert rows["a"]["first_run_sha256"] == rows["a"]["redrawn_sha256"]
+
+
+def test_a_changed_or_missing_redraw_is_not_identical() -> None:
+    rows = freeze.redraw_rows({"a": b"one", "b": b"two"}, {"a": b"changed"})
+    assert rows["a"]["identical"] is False
+    assert rows["b"]["identical"] is False
+    assert rows["b"]["redrawn_sha256"] is None
+    assert list(rows) == ["a", "b"]

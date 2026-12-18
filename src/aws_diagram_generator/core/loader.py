@@ -214,6 +214,9 @@ def load_document(data: bytes, limits: Limits) -> dict[str, Any] | Refusal:
         return refused.refusal
     except RecursionError:
         return Refusal("too-deep", "nested too deeply to read")
+    except ValueError:
+        # Python refuses an integer of more than 4,300 digits. No template holds one.
+        return Refusal("parse-error", "a number in the file is too long to read")
     except yaml.YAMLError as exc:
         mark = getattr(exc, "problem_mark", None)
         problem = getattr(exc, "problem", None) or "invalid YAML"

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from aws_diagram_generator.adapters.safe_io import NotRegularFileError, read_regular
 from aws_diagram_generator.core.build import build_ir
 from aws_diagram_generator.core.limits import DEFAULT_LIMITS, Limits
 from aws_diagram_generator.core.model import Ir, NotChecked, Options
@@ -15,8 +16,23 @@ from aws_diagram_generator.core.model import Ir, NotChecked, Options
 
 def read_limited(path: Path, limits: Limits = DEFAULT_LIMITS) -> bytes:
     """Return at most `max_bytes + 1` bytes of the file. Raises OSError when it cannot be read."""
-    with path.open("rb") as handle:
-        return handle.read(limits.max_bytes + 1)
+    return read_regular(path, limits.max_bytes + 1)
+
+
+def _why(error: OSError) -> str:
+    """The reason a file could not be read, in words a person can act on."""
+    if isinstance(error, FileNotFoundError):
+        return "no such file"
+    if isinstance(error, IsADirectoryError):
+        return (
+            "is a folder, not a file. Pass one template file "
+            "(for CDK, a .template.json file in cdk.out)"
+        )
+    if isinstance(error, NotRegularFileError):
+        return "not a regular file (a pipe, a device or a socket)"
+    if isinstance(error, PermissionError):
+        return "permission denied"
+    return f"the file could not be read ({type(error).__name__})"
 
 
 def load_ir(path: Path, limits: Limits = DEFAULT_LIMITS, options: Options | None = None) -> Ir:
@@ -24,14 +40,13 @@ def load_ir(path: Path, limits: Limits = DEFAULT_LIMITS, options: Options | None
     try:
         data = read_limited(path, limits)
     except OSError as error:
-        reason = type(error).__name__
         return Ir(
             options or Options(),
             (),
             (),
             (),
             (),
-            (NotChecked("unreadable", None, f"the file could not be read: {reason}"),),
+            (NotChecked("unreadable", None, _why(error)),),
             (),
         )
     return build_ir(data, limits, options)

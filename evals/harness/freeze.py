@@ -49,3 +49,17 @@ def differences(frozen: dict[str, str], now: dict[str, str]) -> list[str]:
         elif frozen[name] != now[name]:
             found.append(f"{name}: changed")
     return found
+
+
+def redraw_rows(first: dict[str, bytes], again: dict[str, bytes]) -> dict[str, dict[str, object]]:
+    """For each stack, whether the tool as it is now draws the same bytes as the first run."""
+    rows: dict[str, dict[str, object]] = {}
+    for stack in sorted(first):
+        before = hashlib.sha256(first[stack]).hexdigest()
+        after = hashlib.sha256(again[stack]).hexdigest() if stack in again else None
+        rows[stack] = {
+            "first_run_sha256": before,
+            "redrawn_sha256": after,
+            "identical": before == after,
+        }
+    return rows

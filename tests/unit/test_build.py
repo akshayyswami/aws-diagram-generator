@@ -907,3 +907,43 @@ def test_the_serialised_ir_is_canonical_and_holds_no_path_or_time() -> None:
     assert data["schema"] == 1
     assert data["accounting"]["unaccounted"] == 0
     assert text.endswith("\n")
+
+
+def chain_template(count: int) -> bytes:
+    lines = ["Resources:"]
+    for i in range(count):
+        lines.append(
+            f"  Q{i}: {{Type: AWS::SQS::Queue, Properties: {{A: !Ref Q{(i + 1) % count}}}}}"
+        )
+    return ("\n".join(lines) + "\n").encode()
+
+
+def test_the_edge_limit_is_checked_and_the_template_is_not_drawn() -> None:
+    data = chain_template(4)
+    refused = build_ir(data, Limits(max_edges=3))
+    assert refused.refused
+    assert refused.codes == {"too-many-edges"}
+    assert refused.resources == ()
+    assert not build_ir(data, Limits(max_edges=4)).refused
+
+
+def test_the_import_limit_is_checked_and_the_template_is_not_drawn() -> None:
+    lines = ["Resources:"]
+    for i in range(4):
+        lines.append(f"  Q{i}: {{Type: AWS::SQS::Queue, Properties: {{A: !ImportValue exp{i}}}}}")
+    data = ("\n".join(lines) + "\n").encode()
+    refused = build_ir(data, Limits(max_externals=3))
+    assert refused.refused
+    assert refused.codes == {"too-many-imports"}
+    assert not build_ir(data, Limits(max_externals=4)).refused
+
+
+def test_the_default_limits_leave_graphviz_a_graph_it_can_lay_out_in_seconds() -> None:
+    from aws_diagram_generator.adapters import graphviz
+    from aws_diagram_generator.core.limits import DEFAULT_LIMITS
+
+    assert (
+        DEFAULT_LIMITS.max_edges <= 2_000
+    )  # 2 seconds at 2,000 on 500 resources, minutes at 3,000
+    assert DEFAULT_LIMITS.max_externals <= 1_000
+    assert graphviz.TIMEOUT_SECONDS <= 30
