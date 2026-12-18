@@ -16,10 +16,12 @@ repos:
       # The stacks under evals/fixtures are third-party files kept byte for byte, and their
       # checksums are recorded, so a fixer must not touch them. Many use CloudFormation tags
       # such as !Ref, which check-yaml does not know, and some fault fixtures are broken on purpose.
+      # evals/baseline/runs holds what the tool, the model and cfn-diagram wrote, byte for byte.
+      # A fixer would change a recorded output, so it is left alone like the fixtures.
       - id: end-of-file-fixer
-        exclude: ^evals/fixtures/
+        exclude: ^evals/(fixtures|baseline/runs)/
       - id: trailing-whitespace
-        exclude: ^evals/fixtures/
+        exclude: ^evals/(fixtures|baseline/runs)/
       - id: check-yaml
         exclude: ^evals/fixtures/
       - id: check-toml

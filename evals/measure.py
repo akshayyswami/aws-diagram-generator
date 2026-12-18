@@ -21,7 +21,11 @@ real .drawio text (`harness/drawfile.py`), never from the tool's own model.
   The winner's numbers are read from there. When the installed Graphviz is the recorded version,
   the winner is drawn again and must match the record.
 
-M3 adds the baselines and the held-out run.
+M3 adds one scorer that reads only the file (`harness/score.py`), and the contenders: the tool, the
+model-only baseline and cfn-diagram. Each is run once by its own script, recorded under
+baseline/ with its files, and scored again from those files here. This script runs none of them.
+The dev stacks are also drawn with the grid and scored by that scorer, and its count must equal
+the IR scorer's.
 
 The rules do not change:
 
@@ -42,19 +46,21 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from harness import containment, drawfile, frozen, layouts, render
+from harness import containment, contenders, drawfile, freeze, frozen, layouts, render
 from harness import faults as fault_runner
+from harness import score as file_score
 
 from aws_diagram_generator.adapters import graphviz
 
 EVALS = Path(__file__).resolve().parent
 HELDOUT_SUMS = "heldout.SHA256SUMS"
 RECORD = "baseline/layout-bakeoff.json"
+FROZEN_RECORD = "baseline/frozen-before-heldout.json"
 ROW_KEYS = ("boxes", "arrows", "overlaps", "crossings")
 
 # Floors for the headline numbers. A real drop trips CI; ordinary noise does not.
 # The fault matrix has no floor: it must be perfect.
-FLOORS: dict[str, float] = {"dev_containment_share": 0.98}
+FLOORS: dict[str, float] = {"dev_containment_share": 0.98, "dev_file_share": 0.98}
 
 # Counts that must not rise above these. Zero means the number is a gate, not a score.
 CEILINGS: dict[str, float] = {
@@ -269,6 +275,82 @@ def _layout(
     return results, problems, notes
 
 
+def _frozen(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
+    """Whether the tool and the scorer are still the ones frozen before the held-out run.
+
+    A change after the freeze is allowed. It is reported, and the held-out figure is then "not
+    blind" for the changed part: it was measured before the change.
+    """
+    results: dict[str, object] = {
+        "heldout_files_changed": [],
+        "heldout_frozen_on": None,
+        "heldout_scorer_unchanged": None,
+        "heldout_tool_unchanged": None,
+    }
+    path = evals / FROZEN_RECORD
+    if not path.exists():
+        return results, [], []
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        files = {str(name): str(digest) for name, digest in record["files"].items()}
+        results["heldout_frozen_on"] = str(record["frozen_on"])
+    except (OSError, ValueError, KeyError, AttributeError):
+        return results, [f"{FROZEN_RECORD} cannot be read"], []
+    changed = freeze.differences(files, freeze.hashes(evals.parent))
+    tool = [line for line in changed if line.startswith("src/")]
+    results["heldout_files_changed"] = changed
+    results["heldout_tool_unchanged"] = not tool
+    results["heldout_scorer_unchanged"] = len(tool) == len(changed)
+    notes = [
+        f"not blind: {line} since the freeze on {results['heldout_frozen_on']}" for line in changed
+    ]
+    return results, [], notes
+
+
+def _load_ledger(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
+    if not path.exists():
+        return None, []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None, [f"baseline/{path.name} cannot be read"]
+    return (
+        (data, []) if isinstance(data, dict) else (None, [f"baseline/{path.name} is not an object"])
+    )
+
+
+def _span(days: list[str]) -> str | None:
+    days = sorted(set(days))
+    if not days:
+        return None
+    return days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
+
+
+def _records(evals: Path) -> tuple[dict[str, object], list[str]]:
+    """Facts from the baseline records that the README quotes: dates, cap, install size."""
+    base = evals / "baseline"
+    llm, problems = _load_ledger(base / "llm-only.json")
+    cfn, more = _load_ledger(base / "cfn-diagram.json")
+    problems.extend(more)
+    llm = llm or {}
+    cfn = cfn or {}
+    packages = cfn.get("installed_packages")
+    size = cfn.get("installed_bytes")
+    facts: dict[str, object] = {
+        "cfn_diagram_installed_mb": round(size / 1_000_000, 1) if isinstance(size, int) else None,
+        "cfn_diagram_packages": packages if isinstance(packages, int) else None,
+        "cfn_diagram_run_dates": _span(
+            [str(cfn[key]) for key in ("dev_run_on", "heldout_run_on") if key in cfn]
+        ),
+        "llm_only_calls": len(llm.get("calls", [])),
+        "llm_only_cap_usd": llm.get("total_cap_usd"),
+        "llm_only_date": _span(
+            [str(call["date"]) for call in llm.get("calls", []) if "date" in call]
+        ),
+    }
+    return facts, problems
+
+
 def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     faults, problems = load_faults(evals / "faults.yaml")
     labels, label_problems = load_labels(evals / "labels")
@@ -301,6 +383,27 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     problems.extend(layout_problems)
     notes.extend(layout_notes)
 
+    by_label = {str(lab["stack"]): lab for lab in labels}
+    file_totals = file_score.totals(
+        render.file_scores(render.dev_stack_paths(labels, evals), by_label, layouts.grid)
+    )
+    if file_totals["correct"] != totals.correct or file_totals["labelled"] != totals.labelled:
+        problems.append(
+            f"the scorer that reads only the file finds {file_totals['correct']} of "
+            f"{file_totals['labelled']} dev resources in the right frames, and the IR scorer finds "
+            f"{totals.correct} of {totals.labelled}"
+        )
+
+    record_facts, record_problems = _records(evals)
+    problems.extend(record_problems)
+    frozen_results, frozen_problems, frozen_notes = _frozen(evals)
+    problems.extend(frozen_problems)
+    notes.extend(frozen_notes)
+
+    recorded, recorded_problems, recorded_notes = contenders.collect(evals, labels)
+    problems.extend(recorded_problems)
+    notes.extend(recorded_notes)
+
     drawn = sum(1 for lab in labels for spec in lab["resources"].values() if "container" in spec)
     folded = sum(1 for lab in labels for spec in lab["resources"].values() if "folded" in spec)
     results: dict[str, object] = {
@@ -310,6 +413,10 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
         "dev_containment_correct": totals.correct,
         "dev_containment_share": round(totals.share, 4),
         "dev_extra": totals.extra,
+        "dev_file_correct": file_totals["correct"],
+        "dev_file_invented": file_totals["invented"],
+        "dev_file_labelled": file_totals["labelled"],
+        "dev_file_share": round(file_totals["containment"] or 0.0, 4),
         "dev_folded_mismatch": totals.folded_mismatch,
         "dev_labelled_drawn": totals.labelled,
         "dev_misplaced": totals.misplaced,
@@ -318,6 +425,9 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
         "dev_stacks_refused": totals.refused,
         "dev_type_mismatch": totals.type_mismatch,
         "fault_pairs": len({fault["pair"] for fault in faults}),
+        "contenders": recorded,
+        **frozen_results,
+        **record_facts,
         "faults_allowed": report.allowed,
         "faults_caught": report.caught,
         "faults_declared": len(faults),
@@ -331,9 +441,8 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
         "stacks_heldout": len(heldout),
         "stacks_labeled": len(labels),
         "status": (
-            "M2: the layout and the .drawio writer. The dev stacks are drawn, and overlaps and "
-            "crossings are counted from the file. The held-out stacks are frozen and are scored "
-            "in M3."
+            "M3: one scorer reads only the .drawio file and scores the tool and the baselines. "
+            "Recorded runs are scored again from their files, and nothing is run."
         ),
         **layout_results,
     }

@@ -1,0 +1,152 @@
+{
+  "calls": [
+    {
+      "file": "runs/cfn-diagram/autoscaling-multi-az-notifications.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmp1cuaiqcs/autoscaling-multi-az-notifications.drawio"
+      ],
+      "split": "dev",
+      "stack": "autoscaling-multi-az-notifications",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/cfn-endpoint-creationpolicy.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpinly2px9/cfn-endpoint-creationpolicy.drawio"
+      ],
+      "split": "dev",
+      "stack": "cfn-endpoint-creationpolicy",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/dms-aurora-to-s3.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpkea9kbjf/dms-aurora-to-s3.drawio"
+      ],
+      "split": "dev",
+      "stack": "dms-aurora-to-s3",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/ecs-fargate-private-service.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpl_sch74e/ecs-fargate-private-service.drawio"
+      ],
+      "split": "dev",
+      "stack": "ecs-fargate-private-service",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/ecs-fargate-private-vpc.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmph7rc6bh_/ecs-fargate-private-vpc.drawio"
+      ],
+      "split": "dev",
+      "stack": "ecs-fargate-private-vpc",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/efs-automount-ec2.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmppstx4adj/efs-automount-ec2.drawio"
+      ],
+      "split": "dev",
+      "stack": "efs-automount-ec2",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/elb-guided-asg-rolling-upgrade.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpz4two1un/elb-guided-asg-rolling-upgrade.drawio"
+      ],
+      "split": "dev",
+      "stack": "elb-guided-asg-rolling-upgrade",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/sam-dotnet8-s3.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpc60j9f1q/sam-dotnet8-s3.drawio"
+      ],
+      "split": "dev",
+      "stack": "sam-dotnet8-s3",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/vpc-ec2-multiple-static-ips.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpnhdy_2sr/vpc-ec2-multiple-static-ips.drawio"
+      ],
+      "split": "dev",
+      "stack": "vpc-ec2-multiple-static-ips",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/vpc-find-in-map-azs.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpwla2jp8a/vpc-find-in-map-azs.drawio"
+      ],
+      "split": "dev",
+      "stack": "vpc-find-in-map-azs",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/ecs-fargate-public-alb.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmp_yiye9u1/ecs-fargate-public-alb.drawio"
+      ],
+      "split": "heldout",
+      "stack": "ecs-fargate-public-alb",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/eks-managed-nodegroup.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmp2w0x7cg6/eks-managed-nodegroup.drawio"
+      ],
+      "split": "heldout",
+      "stack": "eks-managed-nodegroup",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/nlb-eips.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpxdg6x1g1/nlb-eips.drawio"
+      ],
+      "split": "heldout",
+      "stack": "nlb-eips",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/sam-python-web-conn.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmpfr7dfgpm/sam-python-web-conn.drawio"
+      ],
+      "split": "heldout",
+      "stack": "sam-python-web-conn",
+      "stop": "success"
+    },
+    {
+      "file": "runs/cfn-diagram/vpc-managed-nat.drawio",
+      "notes": [
+        "Diagram will be written to /private/var/folders/cg/9j4grv4x4d3_4063ypr8xxj00000gn/T/tmptavr618u/vpc-managed-nat.drawio"
+      ],
+      "split": "heldout",
+      "stack": "vpc-managed-nat",
+      "stop": "success"
+    }
+  ],
+  "command": "node index.js draw.io -c -t TEMPLATE -o OUTPUT",
+  "dev_run_on": "2026-12-18",
+  "heldout_run_on": "2026-12-18",
+  "installed_bytes": 40757910,
+  "installed_packages": 184,
+  "licence_on_npm": "ISC",
+  "node": "v26.9.0",
+  "package": "@mhlabs/cfn-diagram",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "sandbox": "macOS sandbox-exec: network denied, writes only in the output folder",
+  "settings": "the draw.io command only, CI mode, one local template at a time, an empty home folder, no AWS variables, no stack name or CDK option, default resource filter",
+  "source": "registry.npmjs.org, installed with npm install --ignore-scripts",
+  "version": "1.1.40"
+}

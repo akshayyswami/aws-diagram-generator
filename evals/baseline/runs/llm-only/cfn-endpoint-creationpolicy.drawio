@@ -1,0 +1,73 @@
+<mxfile>
+  <diagram name="Page-1" id="d1">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="VPC" value="VPC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1000" height="620" as="geometry"/>
+        </mxCell>
+        <mxCell id="Az0" value="Az0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="460" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="Az1" value="Az1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="60" width="460" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicSubnet1" value="PublicSubnet1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="420" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateSubnet1" value="PrivateSubnet1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="240" width="420" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicSubnet2" value="PublicSubnet2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="560" y="100" width="420" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateSubnet2" value="PrivateSubnet2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="560" y="240" width="420" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="BastionInstance" value="BastionInstance" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="150" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateInstance" value="PrivateInstance" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="180" y="290" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="CfnEndpoint" value="CfnEndpoint" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="EndpointSG" value="EndpointSG" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="430" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="BastionSG" value="BastionSG" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="430" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateSG" value="PrivateSG" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="430" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicRouteTable" value="PublicRouteTable" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateRouteTable1" value="PrivateRouteTable1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="540" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateRouteTable2" value="PrivateRouteTable2" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="540" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="InternetGateway" value="InternetGateway" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="100" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="CfnEndpoint" target="EndpointSG">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="BastionInstance" target="BastionSG">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="PrivateInstance" target="PrivateSG">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="PrivateSG" target="BastionSG">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,34 @@
+<mxfile><diagram name="EKS"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="VPC" value="VPC" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="20" y="20" width="1000" height="600" as="geometry"/></mxCell>
+<mxCell id="Az0" value="Az0" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="40" y="140" width="300" height="460" as="geometry"/></mxCell>
+<mxCell id="Az1" value="Az1" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="360" y="140" width="300" height="460" as="geometry"/></mxCell>
+<mxCell id="Az2" value="Az2" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="680" y="140" width="300" height="460" as="geometry"/></mxCell>
+<mxCell id="PublicSubnet1" value="PublicSubnet1" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="60" y="180" width="260" height="170" as="geometry"/></mxCell>
+<mxCell id="PublicSubnet2" value="PublicSubnet2" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="380" y="180" width="260" height="170" as="geometry"/></mxCell>
+<mxCell id="PublicSubnet3" value="PublicSubnet3" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="700" y="180" width="260" height="170" as="geometry"/></mxCell>
+<mxCell id="PrivateSubnet1" value="PrivateSubnet1" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="60" y="380" width="260" height="170" as="geometry"/></mxCell>
+<mxCell id="PrivateSubnet2" value="PrivateSubnet2" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="380" y="380" width="260" height="170" as="geometry"/></mxCell>
+<mxCell id="PrivateSubnet3" value="PrivateSubnet3" style="rounded=0;verticalAlign=top;align=left;fillColor=none;" vertex="1" parent="1"><mxGeometry x="700" y="380" width="260" height="170" as="geometry"/></mxCell>
+<mxCell id="NATGateway1" value="NATGateway1" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="100" y="250" width="180" height="40" as="geometry"/></mxCell>
+<mxCell id="NATGateway2" value="NATGateway2" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="420" y="250" width="180" height="40" as="geometry"/></mxCell>
+<mxCell id="NATGateway3" value="NATGateway3" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="740" y="250" width="180" height="40" as="geometry"/></mxCell>
+<mxCell id="ControlPlane" value="ControlPlane" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="40" y="70" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="ControlPlaneSecurityGroup" value="ControlPlaneSecurityGroup" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="200" y="70" width="150" height="40" as="geometry"/></mxCell>
+<mxCell id="PublicRouteTable" value="PublicRouteTable" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="370" y="70" width="130" height="40" as="geometry"/></mxCell>
+<mxCell id="PrivateRouteTable1" value="PrivateRouteTable1" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="520" y="70" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="PrivateRouteTable2" value="PrivateRouteTable2" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="680" y="70" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="PrivateRouteTable3" value="PrivateRouteTable3" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="840" y="70" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="InternetGateway" value="InternetGateway" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="1060" y="20" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="EIP1" value="EIP1" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="1060" y="90" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="EIP2" value="EIP2" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="1060" y="160" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="EIP3" value="EIP3" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="1060" y="230" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="LaunchTemplate" value="LaunchTemplate" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="1060" y="400" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="ManagedNodeGroup" value="ManagedNodeGroup" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="1060" y="500" width="140" height="40" as="geometry"/></mxCell>
+<mxCell id="e1" style="edgeStyle=none;" edge="1" parent="1" source="NATGateway1" target="EIP1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" style="edgeStyle=none;" edge="1" parent="1" source="NATGateway2" target="EIP2"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" style="edgeStyle=none;" edge="1" parent="1" source="NATGateway3" target="EIP3"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4" style="edgeStyle=none;" edge="1" parent="1" source="ControlPlane" target="ControlPlaneSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" style="edgeStyle=none;" edge="1" parent="1" source="LaunchTemplate" target="ControlPlaneSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e6" style="edgeStyle=none;" edge="1" parent="1" source="ManagedNodeGroup" target="ControlPlane"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e7" style="edgeStyle=none;" edge="1" parent="1" source="ManagedNodeGroup" target="LaunchTemplate"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

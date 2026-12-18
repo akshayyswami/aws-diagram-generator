@@ -33,3 +33,10 @@ evals-check:
 # PATH, and node with the elkjs package: set ELKJS_DIR to its folder. CI does not run this.
 bakeoff:
 	uv run python evals/bakeoff/run.py --record
+
+# The baselines are recorded once, by their own scripts, and CI never runs them. Each script
+# refuses to repeat a held-out run, and the model script needs a go and spends model usage:
+#   uv run python evals/baseline/run_tool.py --split dev
+#   uv run python evals/baseline/run_llm_only.py --split dev      (calls `claude -p`, capped)
+#   uv run python evals/baseline/run_cfn_diagram.py --install DIR --split dev
+#   uv run python evals/baseline/record_freeze.py                  (once, before the held-out run)

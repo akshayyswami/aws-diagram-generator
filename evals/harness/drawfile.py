@@ -28,7 +28,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_DEPTH = 16
 MAX_ELEMENTS = 200_000
 LEGEND_ID = "legend"
-_NUMBER = re.compile(r"-?\d{1,9}(\.\d{1,6})?")
+_NUMBER = re.compile(r"-?\d{1,9}(\.\d{1,12})?")
 
 Box = tuple[Fraction, Fraction, Fraction, Fraction]  # x, y, width, height
 
@@ -263,7 +263,22 @@ def boxes(drawing: Drawing) -> dict[str, Box]:
     return placed
 
 
-def overlaps(drawing: Drawing) -> list[tuple[str, str]]:
+def _inside(inner: Box, outer: Box) -> bool:
+    return (
+        outer[0] <= inner[0]
+        and outer[1] <= inner[1]
+        and inner[0] + inner[2] <= outer[0] + outer[2]
+        and inner[1] + inner[3] <= outer[1] + outer[3]
+    )
+
+
+def overlaps(drawing: Drawing, containers: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
+    """Pairs of boxes that cover each other and are not nested.
+
+    Nested means one is an ancestor of the other in the file. With `containers`, a box that lies
+    wholly inside a container box is nested in it too, even when the file does not say so: a model
+    may draw a frame and put boxes on it without making them its children.
+    """
     by_id = drawing.by_id()
     placed = boxes(drawing)
     order = [cell.id for cell in drawing.cells if cell.id in placed]
@@ -275,8 +290,13 @@ def overlaps(drawing: Drawing) -> list[tuple[str, str]]:
             if second in above[first] or first in above[second]:
                 continue
             bx, by, bw, bh = placed[second]
-            if ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah:
-                found.append((first, second))
+            if not (ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah):
+                continue
+            if (first in containers and _inside(placed[second], placed[first])) or (
+                second in containers and _inside(placed[first], placed[second])
+            ):
+                continue
+            found.append((first, second))
     return found
 
 

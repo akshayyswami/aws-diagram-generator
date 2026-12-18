@@ -1,6 +1,6 @@
 # Architecture
 
-The parser and the IR exist (M1). The layout and the writer exist (M2), and the scorer reads the file they write. The independent scorer for other tools is M3.
+The parser and the IR exist (M1). The layout and the writer exist (M2). The scorer that reads only the file, and the baselines it scores, are M3.
 
 ```mermaid
 flowchart LR
@@ -54,5 +54,11 @@ The eval harness in `evals/harness/` runs the planted faults, scores the dev sta
 | `render.py` | Draws the dev stacks with a layout, reads each file back and checks it against the IR. |
 | `layouts.py` | The contenders of the bake-off behind one interface: the grid, Graphviz, elkjs. |
 | `winner.py` | The rule that picks the engine from the numbers. |
+| `score.py` | The independent scorer: one file and its labels in, containment, missing, invented, overlaps and crossings out. The same code scores every contender. |
+| `contenders.py` | Reads the records in `evals/baseline/` (`tool.json`, `llm-only.json`, `cfn-diagram.json`) and scores each recorded file again. Runs nothing. |
+| `freeze.py` | Hashes the tool, the scorer and the task text, and says what changed since the freeze. |
+| `llm_only.py`, `cfn_diagram.py` | How the two baselines are run: the command, the environment and the sandbox. They run nothing themselves. |
 
 `evals/bakeoff/run.py` runs the bake-off, and `evals/baseline/layout-bakeoff.json` is its record.
+
+The baselines are run by scripts in `evals/baseline/` (`run_tool.py`, `run_llm_only.py`, `run_cfn_diagram.py`, `record_freeze.py`). CI never runs them. Each leaves a record and the files it wrote, and `measure.py` scores those files again on every push. The model-only script spends model usage and needs a go. The held-out run is refused until the freeze exists, and happens once.

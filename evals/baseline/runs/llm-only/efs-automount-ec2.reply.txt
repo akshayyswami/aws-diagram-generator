@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="d1" name="Page-1">
+    <mxGraphModel dx="1000" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="CPUAlarmHigh" value="CPUAlarmHigh" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="CPUAlarmLow" value="CPUAlarmLow" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="ScaleUpPolicy" value="ScaleUpPolicy" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="ScaleDownPolicy" value="ScaleDownPolicy" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="140" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="AutoScalingGroup" value="AutoScalingGroup" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="140" y="260" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="LaunchConfig" value="LaunchConfig" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="ElasticLoadBalancer" value="ElasticLoadBalancer" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="360" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="InstanceSecurityGroup" value="InstanceSecurityGroup" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="ELBSecurityGroup" value="ELBSecurityGroup" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="460" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="EFSSecurityGroup" value="EFSSecurityGroup" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="EFSFileSystem" value="EFSFileSystem" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="EFSMountTarget1" value="EFSMountTarget1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="500" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="EFSMountTarget2" value="EFSMountTarget2" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="580" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="EFSMountTarget3" value="EFSMountTarget3" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="660" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="EFSMountTarget4" value="EFSMountTarget4" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="740" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=none;html=1;" edge="1" parent="1" source="CPUAlarmHigh" target="ScaleUpPolicy"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="edgeStyle=none;html=1;" edge="1" parent="1" source="CPUAlarmHigh" target="AutoScalingGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="edgeStyle=none;html=1;" edge="1" parent="1" source="CPUAlarmLow" target="ScaleDownPolicy"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="edgeStyle=none;html=1;" edge="1" parent="1" source="CPUAlarmLow" target="AutoScalingGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=none;html=1;" edge="1" parent="1" source="ScaleUpPolicy" target="AutoScalingGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="edgeStyle=none;html=1;" edge="1" parent="1" source="ScaleDownPolicy" target="AutoScalingGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" style="edgeStyle=none;html=1;" edge="1" parent="1" source="AutoScalingGroup" target="LaunchConfig"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" style="edgeStyle=none;html=1;" edge="1" parent="1" source="AutoScalingGroup" target="ElasticLoadBalancer"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" style="edgeStyle=none;html=1;" edge="1" parent="1" source="ElasticLoadBalancer" target="ELBSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" style="edgeStyle=none;html=1;" edge="1" parent="1" source="InstanceSecurityGroup" target="ELBSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSSecurityGroup" target="InstanceSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" style="edgeStyle=none;html=1;" edge="1" parent="1" source="LaunchConfig" target="InstanceSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" style="edgeStyle=none;html=1;" edge="1" parent="1" source="LaunchConfig" target="EFSFileSystem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e14" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget1" target="EFSFileSystem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e15" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget1" target="EFSSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e16" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget2" target="EFSFileSystem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e17" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget2" target="EFSSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e18" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget3" target="EFSFileSystem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e19" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget3" target="EFSSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e20" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget4" target="EFSFileSystem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e21" style="edgeStyle=none;html=1;" edge="1" parent="1" source="EFSMountTarget4" target="EFSSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

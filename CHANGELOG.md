@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added (M3: one scorer, two baselines, the first held-out run)
+
+- `evals/harness/score.py`: one scorer for every contender. It reads a `.drawio` file and the labels and nothing else, and gives containment, missing, invented, overlaps and crossings. Containment is "not scored" for a contender that draws no frame holding another box. `evals/measure.py` runs it on the dev stacks drawn with the grid and fails if it disagrees with the IR scorer.
+- `evals/baseline/run_llm_only.py`: the model-only baseline through `claude -p` in a clean session (no tools, no MCP servers, no project files), with a cap on each call and on the total, and the task text hashed. Ledger in `evals/baseline/llm-only.json`: `claude-sonnet-5-5`, 15 calls, an estimated 0.94 dollars at list prices, run on the maintainer's subscription.
+- `evals/baseline/run_cfn_diagram.py`: cfn-diagram 1.1.40 run on the public stacks only, in an empty home, with no AWS variable, under a macOS sandbox profile that denies the network. Record in `evals/baseline/cfn-diagram.json` with the install size.
+- `evals/baseline/run_tool.py` and `record_freeze.py`: the tool is run on the dev stacks, then frozen with a hash of every source file, then run once on the 5 held-out stacks. A second held-out run, or a run with a changed tool or scorer, is refused. `make evals` reports whether the tool and the scorer are still the frozen ones, and prints a change as "not blind".
+- Results: on the held-out stacks the tool and the model-only baseline both put 59 of 59 resources in the labelled frames. cfn-diagram draws no frame, so containment is not scored for it. The README has the table, the setup of each baseline and what the figures do not show.
+- The drawings and replies of every run are kept in `evals/baseline/runs/`, byte for byte. Pre-commit leaves them alone.
+
+### Changed
+
+- `drawfile.read` accepts up to twelve decimals in a coordinate (it was six), because cfn-diagram writes seven. The overlap count can treat a box wholly inside a frame or container as nested, for files that do not set parent links. The default is unchanged, so the layout figures are the same.
+- The README states that the held-out figure was not lower than the dev figure, that the model had the rule in its prompt, and what that leaves unshown.
+
 ### Added (M2: layout and the .drawio writer)
 
 - `aws-diagram-generator draw PATH [-o FILE.drawio] [--layout auto|dot|grid] [--svg] [--png] [--account] [--region]`: draws a template as an uncompressed draw.io file with AWS icons by stencil name, nested frames, plain-text labels, arrows, and a legend of folded and not-checked items. Exit 1 if the template is refused, 3 if something asked for was not produced. The output must end in `.drawio`, so a template is never overwritten.

@@ -1,0 +1,88 @@
+<mxfile>
+  <diagram name="DMS Aurora to S3">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="VPC" value="VPC" style="rounded=0;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="700" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="Az0" value="Az0" style="rounded=0;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="300" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="Az1" value="Az1" style="rounded=0;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="380" y="60" width="320" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="DBSubnet1" value="DBSubnet1" style="rounded=0;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="260" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="DBSubnet2" value="DBSubnet2" style="rounded=0;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="400" y="100" width="280" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="RouteTable" value="RouteTable" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="AuroraSecurityGroup" value="AuroraSecurityGroup" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="190" y="340" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="AuroraCluster" value="AuroraCluster" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="340" y="340" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="AuroraDB" value="AuroraDB" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="490" y="340" width="100" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="DMSSecurityGroup" value="DMSSecurityGroup" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="600" y="340" width="110" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="InternetGateway" value="InternetGateway" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="20" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="S3Bucket" value="S3Bucket" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="90" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="DMSReplicationSubnetGroup" value="DMSReplicationSubnetGroup" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="160" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="DMSReplicationInstance" value="DMSReplicationInstance" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="230" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="AuroraSourceEndpoint" value="AuroraSourceEndpoint" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="300" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="S3TargetEndpoint" value="S3TargetEndpoint" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="370" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="DMSReplicationTask" value="DMSReplicationTask" style="rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="440" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="endArrow=classic;" edge="1" parent="1" source="AuroraCluster" target="AuroraSecurityGroup">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="endArrow=classic;" edge="1" parent="1" source="AuroraDB" target="AuroraCluster">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="endArrow=classic;" edge="1" parent="1" source="DMSReplicationInstance" target="DMSReplicationSubnetGroup">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="endArrow=classic;" edge="1" parent="1" source="DMSReplicationInstance" target="DMSSecurityGroup">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="endArrow=classic;" edge="1" parent="1" source="AuroraSourceEndpoint" target="AuroraCluster">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="endArrow=classic;" edge="1" parent="1" source="S3TargetEndpoint" target="S3Bucket">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="endArrow=classic;" edge="1" parent="1" source="DMSReplicationTask" target="DMSReplicationInstance">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="endArrow=classic;" edge="1" parent="1" source="DMSReplicationTask" target="AuroraSourceEndpoint">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" style="endArrow=classic;" edge="1" parent="1" source="DMSReplicationTask" target="S3TargetEndpoint">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -19,7 +19,7 @@ from aws_diagram_generator.core import layout as grid_module
 from aws_diagram_generator.core.diagram import build_diagram
 from aws_diagram_generator.core.drawio import to_drawio
 from aws_diagram_generator.core.model import Ir
-from harness import drawfile
+from harness import drawfile, score
 from harness.containment import STACKS, _safe_stack
 from harness.layouts import Layout
 
@@ -136,3 +136,14 @@ def digest(results: list[Drawn]) -> str:
     """One hash over every file, in stack order: equal digests mean equal bytes."""
     joined = "\n".join(f"{r.stack} {r.sha256}" for r in results)
     return hashlib.sha256(joined.encode()).hexdigest()
+
+
+def file_scores(
+    stacks: list[tuple[str, Path]], by_label: dict[str, dict[str, Any]], layout: Layout
+) -> list[score.FileScore]:
+    """Draw each dev stack and score the file with the scorer that sees the file only."""
+    found: list[score.FileScore] = []
+    for name, path in stacks:
+        _, data = draw_one(name, path, layout)
+        found.append(score.score_file(data or None, by_label[name], reason="the tool refused it"))
+    return found

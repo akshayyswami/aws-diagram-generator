@@ -144,7 +144,7 @@ def test_no_labels_folder_means_no_labels_yet(tmp_path: Path) -> None:
     assert measure.load_labels(tmp_path / "labels") == ([], [])
 
 
-def test_measure_reports_the_m2_state_of_the_real_evals() -> None:
+def test_measure_reports_the_m3_state_of_the_real_evals() -> None:
     results, problems = measure.measure()
     assert problems == []
     assert measure.violations(results) == []
@@ -158,7 +158,12 @@ def test_measure_reports_the_m2_state_of_the_real_evals() -> None:
     assert results["stacks_labeled"] == results["dev_stacks"] + results["stacks_heldout"]
     assert results["stacks_heldout"] == 5
     assert results["heldout_files_frozen"] == 10
-    assert "M2" in str(results["status"])
+    assert "M3" in str(results["status"])
+    assert results["dev_file_correct"] == results["dev_containment_correct"]
+    assert results["dev_file_labelled"] == results["dev_labelled_drawn"]
+    assert results["dev_file_share"] == 1.0
+    assert results["dev_file_invented"] == 0
+    assert set(results["contenders"]) == {"cfn-diagram", "llm-only", "tool"}
     assert results["layout_winner"] == "dot-tb"
     assert results["dev_overlaps"] == 0
     assert results["layout_record_current"] is True
@@ -458,3 +463,126 @@ def test_the_layout_numbers_do_not_depend_on_what_is_installed(
     monkeypatch.setattr(graphviz, "version", lambda: "dot - graphviz version 9.9")
     with_dot = measure.measure(evals)[0]
     assert without == with_dot
+
+
+# --- the freeze before the held-out run ------------------------------------------------------
+
+
+def make_frozen_tree(root: Path) -> Path:
+    """A root with a tool, the fixed files, and a freeze record taken from them."""
+    from harness import freeze
+
+    (root / "src" / "aws_diagram_generator").mkdir(parents=True)
+    (root / "src" / "aws_diagram_generator" / "__init__.py").write_text("a = 1\n")
+    for name in freeze.FIXED_FILES:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{name}\n")
+    evals = root / "evals"
+    (evals / "baseline").mkdir(parents=True, exist_ok=True)
+    record = {"frozen_on": "2026-12-18", "files": freeze.hashes(root)}
+    (evals / "baseline" / "frozen-before-heldout.json").write_text(json.dumps(record))
+    return evals
+
+
+def test_no_freeze_record_means_nothing_to_report(tmp_path: Path) -> None:
+    results, problems, notes = measure._frozen(tmp_path / "evals")
+    assert results["heldout_frozen_on"] is None
+    assert results["heldout_tool_unchanged"] is None
+    assert (problems, notes) == ([], [])
+
+
+def test_an_unchanged_tree_is_still_the_frozen_one(tmp_path: Path) -> None:
+    evals = make_frozen_tree(tmp_path)
+    results, problems, notes = measure._frozen(evals)
+    assert results["heldout_frozen_on"] == "2026-12-18"
+    assert results["heldout_tool_unchanged"] is True
+    assert results["heldout_scorer_unchanged"] is True
+    assert (problems, notes) == ([], [])
+
+
+def test_a_change_to_the_tool_after_the_freeze_is_named_and_is_not_blind(tmp_path: Path) -> None:
+    evals = make_frozen_tree(tmp_path)
+    (tmp_path / "src" / "aws_diagram_generator" / "__init__.py").write_text("a = 2\n")
+    results, problems, notes = measure._frozen(evals)
+    assert results["heldout_tool_unchanged"] is False
+    assert results["heldout_scorer_unchanged"] is True
+    assert results["heldout_files_changed"] == ["src/aws_diagram_generator/__init__.py: changed"]
+    assert problems == []  # a later fix is allowed; it is reported, not blocked
+    assert any("not blind" in note for note in notes)
+
+
+def test_a_change_to_the_scorer_after_the_freeze_is_named_too(tmp_path: Path) -> None:
+    evals = make_frozen_tree(tmp_path)
+    (tmp_path / "evals" / "harness" / "score.py").write_text("changed\n")
+    results, _, notes = measure._frozen(evals)
+    assert results["heldout_tool_unchanged"] is True
+    assert results["heldout_scorer_unchanged"] is False
+    assert any("not blind" in note for note in notes)
+
+
+def test_an_unreadable_freeze_record_is_a_problem(tmp_path: Path) -> None:
+    evals = make_frozen_tree(tmp_path)
+    (evals / "baseline" / "frozen-before-heldout.json").write_text("{not json")
+    _, problems, _ = measure._frozen(evals)
+    assert any("frozen-before-heldout.json" in line for line in problems)
+
+
+# --- facts the README quotes from the baseline records ---------------------------------------
+
+
+def write_ledgers(evals: Path) -> None:
+    base = evals / "baseline"
+    base.mkdir(parents=True, exist_ok=True)
+    calls = [
+        {"stack": "a", "date": "2026-12-18"},
+        {"stack": "b", "date": "2026-12-18"},
+    ]
+    (base / "llm-only.json").write_text(json.dumps({"calls": calls, "total_cap_usd": 3.0}))
+    (base / "cfn-diagram.json").write_text(
+        json.dumps(
+            {
+                "calls": [],
+                "installed_packages": 184,
+                "installed_bytes": 40_757_910,
+                "dev_run_on": "2026-12-18",
+                "heldout_run_on": "2026-12-19",
+            }
+        )
+    )
+
+
+def test_records_give_the_facts_the_readme_quotes(tmp_path: Path) -> None:
+    write_ledgers(tmp_path)
+    facts, problems = measure._records(tmp_path)
+    assert problems == []
+    assert facts["llm_only_calls"] == 2
+    assert facts["llm_only_date"] == "2026-12-18"
+    assert facts["llm_only_cap_usd"] == 3.0
+    assert facts["cfn_diagram_packages"] == 184
+    assert facts["cfn_diagram_installed_mb"] == 40.8
+    assert facts["cfn_diagram_run_dates"] == "2026-12-18 to 2026-12-19"
+
+
+def test_calls_on_two_days_give_a_range_of_dates(tmp_path: Path) -> None:
+    write_ledgers(tmp_path)
+    ledger = json.loads((tmp_path / "baseline" / "llm-only.json").read_text())
+    ledger["calls"][1]["date"] = "2026-12-20"
+    (tmp_path / "baseline" / "llm-only.json").write_text(json.dumps(ledger))
+    facts, _ = measure._records(tmp_path)
+    assert facts["llm_only_date"] == "2026-12-18 to 2026-12-20"
+
+
+def test_no_ledgers_means_no_facts_and_no_problem(tmp_path: Path) -> None:
+    facts, problems = measure._records(tmp_path)
+    assert problems == []
+    assert facts["llm_only_calls"] == 0
+    assert facts["llm_only_date"] is None
+    assert facts["cfn_diagram_packages"] is None
+
+
+def test_an_unreadable_ledger_is_a_problem(tmp_path: Path) -> None:
+    write_ledgers(tmp_path)
+    (tmp_path / "baseline" / "llm-only.json").write_text("{not json")
+    _, problems = measure._records(tmp_path)
+    assert any("llm-only.json" in line for line in problems)

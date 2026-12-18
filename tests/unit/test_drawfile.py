@@ -111,6 +111,25 @@ def test_a_number_that_is_not_plain_is_refused() -> None:
         read(bad)
 
 
+def test_a_long_plain_decimal_such_as_cfn_diagram_writes_is_read() -> None:
+    """cfn-diagram writes y="121.2890625", seven decimals. Refusing it scored a file as empty."""
+    ok = (
+        '<mxCell id="2" value="x" style="" vertex="1" parent="1">'
+        '<mxGeometry x="0" y="121.2890625" width="50" height="50" as="geometry"/></mxCell>'
+    )
+    assert read(ok) is not None
+
+
+def test_decimals_stay_bounded_and_no_exponent_or_sign_trick_gets_in() -> None:
+    for number in ("1." + "1" * 40, "1e5", "+5", "NaN", "0x10", "1,5"):
+        bad = (
+            '<mxCell id="2" value="x" style="" vertex="1" parent="1">'
+            f'<mxGeometry x="{number}" y="0" width="10" height="10" as="geometry"/></mxCell>'
+        )
+        with pytest.raises(drawfile.RefusedError, match="number"):
+            read(bad)
+
+
 # --- structure ---------------------------------------------------------------------------------
 
 
@@ -263,3 +282,20 @@ def test_chains_are_the_labels_of_the_frames_around_a_resource() -> None:
     )
     assert drawfile.resources(drawing) == {"4": ("2", "3"), "5": ()}
     assert drawfile.labels(drawing)["4"] == "Fn"
+
+
+def test_overlaps_with_containers_treat_a_box_wholly_inside_a_container_as_nested() -> None:
+    cells = (
+        '<mxCell id="a" value="A" style="" vertex="1" parent="1">'
+        '<mxGeometry x="0" y="0" width="100" height="100" as="geometry"/></mxCell>'
+        '<mxCell id="b" value="B" style="" vertex="1" parent="1">'
+        '<mxGeometry x="10" y="10" width="20" height="20" as="geometry"/></mxCell>'
+    )
+    data = (
+        '<mxfile><diagram><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>'
+        f"{cells}</root></mxGraphModel></diagram></mxfile>"
+    ).encode()
+    drawing = drawfile.read(data)
+    assert drawfile.overlaps(drawing) == [("a", "b")]
+    assert drawfile.overlaps(drawing, frozenset({"a"})) == []
+    assert drawfile.overlaps(drawing, frozenset({"b"})) == [("a", "b")]

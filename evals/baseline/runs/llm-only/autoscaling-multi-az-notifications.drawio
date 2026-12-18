@@ -1,0 +1,25 @@
+<mxfile><diagram name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="NotificationTopic" value="NotificationTopic" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="40" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="LaunchTemplate" value="LaunchTemplate" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="240" y="40" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="TargetGroup" value="TargetGroup" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="440" y="40" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="WebServerGroup" value="WebServerGroup" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="240" y="160" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="WebServerScaleUpPolicy" value="WebServerScaleUpPolicy" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="280" width="180" height="50" as="geometry"/></mxCell>
+<mxCell id="WebServerScaleDownPolicy" value="WebServerScaleDownPolicy" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="420" y="280" width="190" height="50" as="geometry"/></mxCell>
+<mxCell id="CPUAlarmHigh" value="CPUAlarmHigh" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="40" y="400" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="CPUAlarmLow" value="CPUAlarmLow" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="440" y="400" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="ElasticLoadBalancer" value="ElasticLoadBalancer" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="700" y="40" width="160" height="50" as="geometry"/></mxCell>
+<mxCell id="LoadBalancerSecurityGroup" value="LoadBalancerSecurityGroup" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="700" y="160" width="190" height="50" as="geometry"/></mxCell>
+<mxCell id="InstanceSecurityGroup" value="InstanceSecurityGroup" style="rounded=0;whiteSpace=wrap;" vertex="1" parent="1"><mxGeometry x="700" y="280" width="190" height="50" as="geometry"/></mxCell>
+<mxCell id="e1" style="endArrow=classic;" edge="1" parent="1" source="WebServerGroup" target="LaunchTemplate"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" style="endArrow=classic;" edge="1" parent="1" source="WebServerGroup" target="TargetGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" style="endArrow=classic;" edge="1" parent="1" source="WebServerGroup" target="NotificationTopic"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4" style="endArrow=classic;" edge="1" parent="1" source="WebServerScaleUpPolicy" target="WebServerGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" style="endArrow=classic;" edge="1" parent="1" source="WebServerScaleDownPolicy" target="WebServerGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e6" style="endArrow=classic;" edge="1" parent="1" source="CPUAlarmHigh" target="WebServerScaleUpPolicy"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e7" style="endArrow=classic;" edge="1" parent="1" source="CPUAlarmHigh" target="WebServerGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e8" style="endArrow=classic;" edge="1" parent="1" source="CPUAlarmLow" target="WebServerScaleDownPolicy"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e9" style="endArrow=classic;" edge="1" parent="1" source="CPUAlarmLow" target="WebServerGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e10" style="endArrow=classic;" edge="1" parent="1" source="ElasticLoadBalancer" target="LoadBalancerSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e11" style="endArrow=classic;" edge="1" parent="1" source="ElasticLoadBalancer" target="TargetGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e12" style="endArrow=classic;" edge="1" parent="1" source="InstanceSecurityGroup" target="LoadBalancerSecurityGroup"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

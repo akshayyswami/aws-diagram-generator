@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="d1" name="VPC">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="VPC" value="VPC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="900" height="600" as="geometry"/>
+        </mxCell>
+        <mxCell id="Az0" value="Az0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="420" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="Az1" value="Az1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="60" width="420" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicSubnet0" value="PublicSubnet0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="180" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateSubnet0" value="PrivateSubnet0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="260" y="100" width="180" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicSubnet1" value="PublicSubnet1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="500" y="100" width="180" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateSubnet1" value="PrivateSubnet1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;verticalAlign=top;align=left;" vertex="1" parent="1">
+          <mxGeometry x="700" y="100" width="180" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="NATGateway0" value="NATGateway0" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="160" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="NATGateway1" value="NATGateway1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="160" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicRouteTable" value="PublicRouteTable" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="500" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateRouteTable0" value="PrivateRouteTable0" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="500" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="PrivateRouteTable1" value="PrivateRouteTable1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="500" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="ElasticIP0" value="ElasticIP0" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="100" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="ElasticIP1" value="ElasticIP1" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="200" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="InternetGateway" value="InternetGateway" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="300" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="PublicNetworkAcl" value="PublicNetworkAcl" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="400" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="NATGateway0" target="ElasticIP0">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=classic;html=1;" edge="1" parent="1" source="NATGateway1" target="ElasticIP1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

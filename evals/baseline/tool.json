@@ -1,0 +1,115 @@
+{
+  "calls": [
+    {
+      "file": "runs/tool/autoscaling-multi-az-notifications.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "autoscaling-multi-az-notifications",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/cfn-endpoint-creationpolicy.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "cfn-endpoint-creationpolicy",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/dms-aurora-to-s3.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "dms-aurora-to-s3",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/ecs-fargate-private-service.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "ecs-fargate-private-service",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/ecs-fargate-private-vpc.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "ecs-fargate-private-vpc",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/efs-automount-ec2.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "efs-automount-ec2",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/elb-guided-asg-rolling-upgrade.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "elb-guided-asg-rolling-upgrade",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/sam-dotnet8-s3.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "sam-dotnet8-s3",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/vpc-ec2-multiple-static-ips.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "vpc-ec2-multiple-static-ips",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/vpc-find-in-map-azs.drawio",
+      "notes": [],
+      "split": "dev",
+      "stack": "vpc-find-in-map-azs",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/ecs-fargate-public-alb.drawio",
+      "notes": [],
+      "split": "heldout",
+      "stack": "ecs-fargate-public-alb",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/eks-managed-nodegroup.drawio",
+      "notes": [],
+      "split": "heldout",
+      "stack": "eks-managed-nodegroup",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/nlb-eips.drawio",
+      "notes": [],
+      "split": "heldout",
+      "stack": "nlb-eips",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/sam-python-web-conn.drawio",
+      "notes": [],
+      "split": "heldout",
+      "stack": "sam-python-web-conn",
+      "stop": "success"
+    },
+    {
+      "file": "runs/tool/vpc-managed-nat.drawio",
+      "notes": [],
+      "split": "heldout",
+      "stack": "vpc-managed-nat",
+      "stop": "success"
+    }
+  ],
+  "command": "aws-diagram-generator draw STACK --layout dot",
+  "dev_run_on": "2026-12-18",
+  "graphviz": "dot - graphviz version 16.1.2 (20261121.0218)",
+  "heldout_run_on": "2026-12-18",
+  "settings": "no account frame, no region frame, top-to-bottom dot layout",
+  "version": "0.1.0"
+}
