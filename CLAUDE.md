@@ -3,7 +3,6 @@
 Thesis: Architecture diagrams compiled from your infrastructure code, not imagined by a model.
 
 Read first: `docs/SPEC.md` for scope and milestones.
-Private context, if present: `../../briefs/aws-diagram-generator.md`. Read it for intent. Never copy text from it into this repo.
 
 ## House rules (same in every repo)
 
