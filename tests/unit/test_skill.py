@@ -69,7 +69,9 @@ def test_every_flag_the_skill_names_exists_on_the_command() -> None:
     body = SKILL.read_text(encoding="utf-8")
     named = set(re.findall(r"`(--[a-z][a-z-]*)`", body))
     assert {"--force", "--svg", "--png"} <= named
-    help_text = runner.invoke(app, ["draw", "--help"], terminal_width=200).output
+    # On GitHub Actions typer draws the help in colour, and the codes split `--force` in pieces.
+    output = runner.invoke(app, ["draw", "--help"], terminal_width=200).output
+    help_text = re.sub(r"\x1b\[[0-9;]*m", "", output)
     for flag in named:
         assert flag in help_text, f"{flag} is in SKILL.md and not in `draw --help`"
 

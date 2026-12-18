@@ -17,6 +17,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The README: three pictures of one development stack drawn by this tool, the model alone and cfn-diagram (`evals/baseline/export_demo.py` makes them from the recorded files), a Quickstart that was run on a clean copy, Install, agent setup, Use it in Claude Code, exit codes, Troubleshooting rows, Privacy and Limits.
 - `evals/baseline/check_redraw.py` and `heldout-redraw.json`: the held-out stacks drawn again by the tool as it is, compared with the files of the first run. 5 of 5 are byte-identical. `measure.py` fails when the record does not belong to the tool as it is.
 
+### Fixed (found when CI first ran)
+
+- The test that checks the flags named in the skill against `draw --help` failed on GitHub Actions, where typer draws the help in colour and the codes split a flag such as `--png` in pieces. The test strips the codes first. The command was not affected.
+
 ### Fixed (found by a security review of the whole tree, before 0.1.0)
 
 - A link at the output path is never written through, with or without `--force`: a repository could commit `stack.drawio` as a link to `/dev/zero` (the comparison read it until memory ran out) or to a path that did not exist yet (the tool created it). The output is compared with at most one byte more than the new bytes, opened without following links, and refused when it is not a regular file. A pipe at the output path no longer blocks.
