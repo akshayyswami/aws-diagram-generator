@@ -1,0 +1,9 @@
+{
+  "name": "aws-diagram-generator",
+  "description": "Architecture diagrams compiled from your infrastructure code, not imagined by a model.",
+  "version": "0.1.0",
+  "author": { "name": "Akshay Swaminathan" },
+  "homepage": "https://github.com/akshayyswami/aws-diagram-generator",
+  "repository": "https://github.com/akshayyswami/aws-diagram-generator",
+  "license": "MIT"
+}

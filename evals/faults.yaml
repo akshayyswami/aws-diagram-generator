@@ -1,0 +1,177 @@
+# Planted faults. Two-sided on purpose, in pairs.
+#
+# must_catch: a known-hard input where the obvious implementation gets it wrong. The tool has to
+#             produce the outcome in `expect`.
+# must_allow: the look-alike that must come out the other way. This half is not optional: a tool
+#             that treats every input the same passes any one-sided test.
+#
+# Every entry has: id, pair, input, expect, reason. Both halves of a pair share the `pair` name.
+# `input` is relative to this directory. The fixture files are written in M1, before the parser,
+# and `measure.py` counts how many exist. M1 also fixes the schema of `expect` and turns the gate
+# on: a miss in either direction exits 1. In M0 `make evals` only checks that this file is
+# well-formed and that every must_catch has its partner.
+#
+# Container chains list the frames outermost first. [] means region level, outside any VPC.
+# "not checked" is the tool saying it could not verify something. It never guesses.
+
+must_catch:
+  - id: unknown-type-becomes-generic-box
+    pair: unknown-type
+    input: fixtures/faults/unknown-type.json
+    expect:
+      generic: [Mystery, Widget]
+      not_checked: [no-icon]
+      dropped: 0
+    reason: a resource type with no shape (AWS::Foo::Bar, Custom::X) must still appear, as a labelled generic box, and be listed as not checked. Dropping it silently draws a picture that is missing part of the stack.
+
+  - id: lambda-with-vpc-config-sits-in-its-subnet
+    pair: lambda-and-vpc
+    input: fixtures/faults/lambda-in-vpc.yaml
+    expect:
+      container:
+        Fn: [Vpc, Az0, SubnetA]
+    reason: containment comes from VpcConfig.SubnetIds, not from the template merely containing a VPC.
+
+  - id: resource-in-two-azs-sits-in-the-vpc
+    pair: many-subnets
+    input: fixtures/faults/two-az-load-balancer.yaml
+    expect:
+      container:
+        Alb: [Vpc]
+      drawn_times:
+        Alb: 1
+    reason: a resource that spans subnets in two AZs belongs to the lowest frame that holds both, once. Using the first subnet, or drawing it twice, are both wrong.
+
+  - id: circular-reference-is-reported
+    pair: cycle
+    input: fixtures/faults/circular-reference.yaml
+    expect:
+      drawn: [A, B]
+      not_checked: [circular-reference]
+      hang: false
+    reason: two resources that really refer to each other must not make the tool loop or crash. Both are drawn and the cycle is reported.
+
+  - id: import-value-becomes-external-marker
+    pair: cross-stack
+    input: fixtures/faults/import-value.yaml
+    expect:
+      external: [shared-vpc-id]
+      not_checked: [defined-in-another-stack]
+    reason: the target of Fn::ImportValue is in another stack. Say so with a marker, not with a missing arrow or an invented box.
+
+  - id: sub-reference-makes-an-edge
+    pair: fn-sub
+    input: fixtures/faults/sub-reference.yaml
+    expect:
+      edges: [[Fn, Bucket]]
+    reason: a ${Bucket.Arn} inside Fn::Sub is a real dependency that a search for Ref and GetAtt alone misses.
+
+  - id: conditional-resource-is-drawn-and-marked
+    pair: conditions
+    input: fixtures/faults/conditional-resource.yaml
+    expect:
+      drawn: [ProdOnly]
+      conditional: [ProdOnly]
+    reason: evaluating a condition to false and dropping the resource hides part of the design. Draw it and mark it conditional.
+
+  - id: event-sources-make-edges
+    pair: event-sources
+    input: fixtures/faults/event-sources.yaml
+    expect:
+      edges: [[Queue, Consumer], [Api, Handler]]
+    reason: an event source mapping and a SAM Events entry are the arrows that matter most in a serverless diagram. They are not Ref or GetAtt, so a plain reference scan misses them.
+
+  - id: reordered-input-gives-the-same-bytes
+    pair: determinism
+    input: fixtures/faults/determinism
+    expect:
+      variants: 3
+      identical_bytes: true
+    reason: the same stack as YAML, as JSON and with keys and resources reordered must give byte-identical output, or diagrams cannot be diffed.
+
+  - id: oversized-deep-or-tagged-input-is-refused
+    pair: hostile-input
+    input: fixtures/faults/hostile
+    expect:
+      exit: nonzero
+      not_checked: [too-large, too-deep, unsafe-tag]
+      crash: false
+    reason: templates are untrusted. Past a size, depth or resource cap, or with an object tag such as !!python/object, the tool says not checked and exits non-zero. It never hangs, crashes or hands back a partial picture as whole.
+
+must_allow:
+  - id: known-types-keep-their-shape
+    pair: unknown-type
+    input: fixtures/faults/known-types.yaml
+    expect:
+      generic: []
+      not_checked: []
+    reason: AWS::Lambda::Function and AWS::Serverless::Function get real shapes. A tool that makes everything generic would pass the must_catch half.
+
+  - id: lambda-without-vpc-config-stays-outside
+    pair: lambda-and-vpc
+    input: fixtures/faults/lambda-outside-vpc.yaml
+    expect:
+      container:
+        Fn: []
+    reason: a Lambda with no VpcConfig is not in the VPC, even when the same template has one.
+
+  - id: one-subnet-resource-stays-in-its-subnet
+    pair: many-subnets
+    input: fixtures/faults/one-subnet-instance.yaml
+    expect:
+      container:
+        Instance: [Vpc, Az0, SubnetA]
+    reason: widening every resource to the VPC would pass the must_catch half. A resource in one subnet stays in that subnet and its AZ.
+
+  - id: mutual-security-groups-are-valid
+    pair: cycle
+    input: fixtures/faults/mutual-security-groups.yaml
+    expect:
+      edges: [[SgA, SgB], [SgB, SgA]]
+      not_checked: []
+    reason: two security groups that name each other through separate rule resources are a valid and common pattern. It is not a cycle and gets no report.
+
+  - id: parameter-and-pseudo-parameter-refs-add-nothing
+    pair: cross-stack
+    input: fixtures/faults/parameter-refs.yaml
+    expect:
+      edges: []
+      external: []
+      generic: []
+    reason: a Ref to a Parameter or to AWS::Region is not a resource. No edge, no marker, no box.
+
+  - id: sub-pseudo-parameter-and-literal-add-no-edge
+    pair: fn-sub
+    input: fixtures/faults/sub-literals.yaml
+    expect:
+      edges: []
+    reason: ${AWS::Region}, ${Param} and an escaped $${Literal} are not resource references.
+
+  - id: unconditional-resource-is-not-marked
+    pair: conditions
+    input: fixtures/faults/unconditional-resource.yaml
+    expect:
+      conditional: []
+    reason: marking everything as conditional would pass the must_catch half.
+
+  - id: permission-and-depends-on-make-no-edge
+    pair: event-sources
+    input: fixtures/faults/permission-and-depends-on.yaml
+    expect:
+      edges: []
+    reason: AWS::Lambda::Permission is plumbing and DependsOn is ordering. Neither is an architectural relation, so neither is an arrow.
+
+  - id: changed-input-changes-the-output
+    pair: determinism
+    input: fixtures/faults/determinism-changed
+    expect:
+      identical_bytes: false
+    reason: a tool that returned the same bytes for every input would pass the must_catch half. Adding a resource or renaming a logical ID has to change the output.
+
+  - id: large-valid-template-is-drawn-in-full
+    pair: hostile-input
+    input: fixtures/faults/large-valid
+    expect:
+      drawn: 400
+      not_checked: []
+    reason: a legitimate 400-resource stack under the caps must be drawn whole. Caps set too low would pass the must_catch half.

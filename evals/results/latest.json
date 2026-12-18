@@ -1,0 +1,11 @@
+{
+  "fault_pairs": 10,
+  "faults_declared": 20,
+  "faults_run": 0,
+  "faults_with_fixture": 0,
+  "resources_drawn_labeled": 0,
+  "resources_folded_labeled": 0,
+  "stacks_heldout": 0,
+  "stacks_labeled": 0,
+  "status": "M0: structure only. No parser or layout yet, so no figure is measured."
+}
