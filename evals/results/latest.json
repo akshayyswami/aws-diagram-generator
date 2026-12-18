@@ -43,11 +43,13 @@
   },
   "dev_containment_correct": 105,
   "dev_containment_share": 1.0,
+  "dev_crossings": 8,
   "dev_extra": 0,
   "dev_folded_mismatch": 0,
   "dev_labelled_drawn": 105,
   "dev_misplaced": 0,
   "dev_missing": 0,
+  "dev_overlaps": 0,
   "dev_stacks": 10,
   "dev_stacks_refused": 0,
   "dev_type_mismatch": 0,
@@ -59,10 +61,52 @@
   "faults_run": 20,
   "faults_with_fixture": 20,
   "heldout_files_frozen": 10,
+  "layout_bakeoff": {
+    "dot-lr": {
+      "arrows": 71,
+      "crossings": 8,
+      "dependencies": 1,
+      "overlaps": 0
+    },
+    "dot-tb": {
+      "arrows": 71,
+      "crossings": 8,
+      "dependencies": 1,
+      "overlaps": 0
+    },
+    "elk-down": {
+      "arrows": 71,
+      "crossings": 9,
+      "dependencies": 2,
+      "overlaps": 0
+    },
+    "elk-right": {
+      "arrows": 71,
+      "crossings": 9,
+      "dependencies": 2,
+      "overlaps": 0
+    },
+    "grid": {
+      "arrows": 71,
+      "crossings": 53,
+      "dependencies": 0,
+      "overlaps": 0
+    }
+  },
+  "layout_contenders": 5,
+  "layout_grid_arrows": 71,
+  "layout_grid_boxes": 121,
+  "layout_grid_cramped_titles": 0,
+  "layout_grid_crossings": 53,
+  "layout_grid_overlaps": 0,
+  "layout_grid_problems": 0,
+  "layout_grid_unfaithful": 0,
+  "layout_record_current": true,
+  "layout_winner": "dot-tb",
   "resources_drawn_labeled": 164,
   "resources_folded_labeled": 84,
   "resources_unaccounted": 0,
   "stacks_heldout": 5,
   "stacks_labeled": 15,
-  "status": "M1: parser, IR and containment. The faults and the dev stacks are measured. The held-out stacks are frozen and are scored in M3."
+  "status": "M2: the layout and the .drawio writer. The dev stacks are drawn, and overlaps and crossings are counted from the file. The held-out stacks are frozen and are scored in M3."
 }

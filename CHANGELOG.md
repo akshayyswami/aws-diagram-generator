@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added (M2: layout and the .drawio writer)
+
+- `aws-diagram-generator draw PATH [-o FILE.drawio] [--layout auto|dot|grid] [--svg] [--png] [--account] [--region]`: draws a template as an uncompressed draw.io file with AWS icons by stencil name, nested frames, plain-text labels, arrows, and a legend of folded and not-checked items. Exit 1 if the template is refused, 3 if something asked for was not produced. The output must end in `.drawio`, so a template is never overwritten.
+- Layout: Graphviz `dot` when it is installed, and a pure-Python nested grid otherwise. The fallback is written into the legend as `not checked: layout-engine`. `--layout dot` refuses to fall back.
+- `--svg` and `--png` export through the draw.io desktop app when it is found. Without it the `.drawio` file is still written and the run says `not checked: draw.io not found`.
+- A scorer that reads only the `.drawio` file (`evals/harness/drawfile.py`): refuses any DOCTYPE in any encoding, checks the structure (ids, parents, edge ends, geometry, children inside their frame), and counts overlaps and crossings in exact arithmetic.
+- The layout bake-off (`make bakeoff`): the grid, Graphviz dot and elkjs, each in two directions, on the 10 dev stacks, with the rule that picks the winner written as code. Recorded in `evals/baseline/layout-bakeoff.json`. Result: dot 0 overlaps and 8 crossings, elkjs 9, the grid 53, byte-identical over three hash seeds.
+- `evals/measure.py` draws the dev stacks with the grid on every run, reads the recorded bake-off, fails if the record is stale, and re-draws the winner when the installed Graphviz is the recorded version. New figures in the README: boxes, arrows, overlaps and crossings.
+- `scripts/check-drawio-shapes.py`: checks every icon name in `core/shapes.py` against an installed draw.io (39 of 39 found).
+
+### Changed
+
+- The `Current milestone` line in `CLAUDE.md` now says M3, and the README status says the diagram is drawn.
+
 ### Added (M1: parser, IR and containment)
 
 - `core/`: a CloudFormation and SAM parser (JSON and YAML, short and long forms of the intrinsic functions) that refuses oversized, too deep, aliased, duplicate-key and unsafe-tag input; an IR with every resource drawn, generic or folded and an `unaccounted` count; the placement rule (lowest frame holding all of a resource's subnets); arrows from `Ref`, `Fn::GetAtt`, `Fn::Sub`, event source mappings, SAM events, security group rules and listeners; external markers for `Fn::ImportValue`; and cycle reports. Every "not checked" reason is data in the IR.

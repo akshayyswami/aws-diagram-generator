@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -31,6 +32,10 @@ def _load_measure() -> ModuleType:
 
 
 measure = _load_measure()
+
+from harness import layouts, render  # noqa: E402
+
+from aws_diagram_generator.adapters import graphviz  # noqa: E402
 
 FAULT_ENTRY = """
 must_catch:
@@ -139,7 +144,7 @@ def test_no_labels_folder_means_no_labels_yet(tmp_path: Path) -> None:
     assert measure.load_labels(tmp_path / "labels") == ([], [])
 
 
-def test_measure_reports_the_m1_state_of_the_real_evals() -> None:
+def test_measure_reports_the_m2_state_of_the_real_evals() -> None:
     results, problems = measure.measure()
     assert problems == []
     assert measure.violations(results) == []
@@ -153,7 +158,15 @@ def test_measure_reports_the_m1_state_of_the_real_evals() -> None:
     assert results["stacks_labeled"] == results["dev_stacks"] + results["stacks_heldout"]
     assert results["stacks_heldout"] == 5
     assert results["heldout_files_frozen"] == 10
-    assert "M1" in str(results["status"])
+    assert "M2" in str(results["status"])
+    assert results["layout_winner"] == "dot-tb"
+    assert results["dev_overlaps"] == 0
+    assert results["layout_record_current"] is True
+    assert results["layout_grid_problems"] == 0
+    assert results["layout_grid_unfaithful"] == 0
+    assert results["layout_grid_overlaps"] == 0
+    assert results["layout_contenders"] == 5
+    assert results["layout_grid_arrows"] == results["layout_bakeoff"]["grid"]["arrows"]
 
 
 def make_evals(tmp_path: Path, heldout: bool = False) -> Path:
@@ -166,6 +179,7 @@ def make_evals(tmp_path: Path, heldout: bool = False) -> Path:
     (evals / "fixtures" / "queue.yaml").write_text(QUEUE, encoding="utf-8")
     (evals / "fixtures" / "topic.yaml").write_text(TOPIC, encoding="utf-8")
     (evals / "faults.yaml").write_text(FAULT_ENTRY, encoding="utf-8")
+    write_record(evals)
     if heldout:
         (evals / "labels" / "later.yaml").write_text(
             GOOD_LABELS.replace("two-az", "later").replace("split: dev", "split: heldout"),
@@ -179,6 +193,24 @@ def make_evals(tmp_path: Path, heldout: bool = False) -> Path:
         ]
         (evals / "heldout.SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return evals
+
+
+def write_record(evals: Path, **changes: object) -> Path:
+    """A layout record that matches what the grid draws now, with `changes` on top."""
+    labels, _ = measure.load_labels(evals / "labels")
+    stacks = render.dev_stack_paths(labels, evals)
+    grid = render.totals(render.draw_dev(stacks, layouts.grid))
+    row = {k: grid[k] for k in ("boxes", "arrows", "overlaps", "crossings", "area")}
+    record: dict[str, object] = {
+        "winner": "grid",
+        "tools": {"dot": "dot - graphviz version 1.0"},
+        "contenders": {"grid": row},
+        **changes,
+    }
+    path = evals / "baseline" / "layout-bakeoff.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(record), encoding="utf-8")
+    return path
 
 
 STACK = """
@@ -314,3 +346,115 @@ def test_a_floor_that_is_not_met_is_a_violation() -> None:
     finally:
         measure.FLOORS.clear()
         measure.FLOORS.update(original)
+
+
+def make_good_evals(tmp_path: Path) -> Path:
+    """Like make_evals, but the faults point at fixtures that exist, so nothing is wrong."""
+    evals = make_evals(tmp_path)
+    (evals / "faults.yaml").write_text(
+        FAULT_ENTRY.replace("fixtures/a.yaml", "fixtures/queue.yaml").replace(
+            "fixtures/b.yaml", "fixtures/topic.yaml"
+        ),
+        encoding="utf-8",
+    )
+    return evals
+
+
+def test_a_current_record_gives_the_layout_numbers_and_no_problem(tmp_path: Path) -> None:
+    evals = make_good_evals(tmp_path)
+    results, problems = measure.measure(evals)
+    assert problems == []
+    assert results["layout_winner"] == "grid"
+    assert results["layout_record_current"] is True
+    assert results["dev_overlaps"] == 0
+    assert results["dev_crossings"] == results["layout_grid_crossings"]
+    assert results["layout_grid_boxes"] > 0
+    assert measure.violations(results) == []
+
+
+def test_a_missing_record_fails_closed(tmp_path: Path) -> None:
+    evals = make_evals(tmp_path)
+    (evals / "baseline" / "layout-bakeoff.json").unlink()
+    results, problems = measure.measure(evals)
+    assert any("layout-bakeoff.json" in p and "missing" in p for p in problems)
+    assert results["layout_winner"] is None
+    assert measure.violations(results)  # dev_overlaps is not a number, so a ceiling is not met
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["not json", "[]", '{"winner": "dot-tb"}', '{"winner": "x", "contenders": {"grid": {}}}'],
+)
+def test_a_record_that_is_malformed_is_a_problem_not_a_crash(tmp_path: Path, text: str) -> None:
+    evals = make_evals(tmp_path)
+    (evals / "baseline" / "layout-bakeoff.json").write_text(text, encoding="utf-8")
+    _, problems = measure.measure(evals)
+    assert any("layout-bakeoff.json" in p for p in problems)
+
+
+def test_a_record_the_grid_no_longer_matches_is_stale(tmp_path: Path) -> None:
+    evals = make_evals(tmp_path)
+    record = json.loads((evals / "baseline" / "layout-bakeoff.json").read_text())
+    record["contenders"]["grid"]["crossings"] += 1
+    (evals / "baseline" / "layout-bakeoff.json").write_text(json.dumps(record), encoding="utf-8")
+    results, problems = measure.measure(evals)
+    assert any("stale" in p for p in problems)
+    assert results["layout_record_current"] is False
+
+
+def test_the_winner_must_be_one_of_the_contenders(tmp_path: Path) -> None:
+    evals = make_evals(tmp_path)
+    write_record(evals, winner="dot-tb")
+    _, problems = measure.measure(evals)
+    assert any("winner" in p for p in problems)
+
+
+def _dot_record(evals: Path, version: str, crossings: int) -> None:
+    labels, _ = measure.load_labels(evals / "labels")
+    grid = render.totals(render.draw_dev(render.dev_stack_paths(labels, evals), layouts.grid))
+    row = {k: grid[k] for k in ("boxes", "arrows", "overlaps", "crossings", "area")}
+    write_record(
+        evals,
+        winner="dot-tb",
+        tools={"dot": version},
+        contenders={"grid": row, "dot-tb": {**row, "crossings": crossings}},
+    )
+
+
+def test_when_dot_has_the_recorded_version_its_numbers_must_still_match(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evals = make_good_evals(tmp_path)
+    monkeypatch.setattr(graphviz, "version", lambda: "dot - graphviz version 9.9")
+    monkeypatch.setitem(layouts.CONTENDERS, "dot-tb", layouts.grid)  # a stand-in "dot"
+    live = measure.measure(evals)[0]["layout_grid_crossings"]
+    assert isinstance(live, int)
+    _dot_record(evals, "dot - graphviz version 9.9", crossings=live)
+    assert measure.measure(evals)[1] == []
+    _dot_record(evals, "dot - graphviz version 9.9", crossings=live + 3)
+    assert any("dot-tb" in p and "record" in p for p in measure.measure(evals)[1])
+
+
+def test_a_different_dot_version_is_a_note_and_not_a_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    evals = make_good_evals(tmp_path)
+    _dot_record(evals, "dot - graphviz version 9.9", crossings=7)
+    monkeypatch.setattr(graphviz, "version", lambda: "dot - graphviz version 2.43")
+    _, problems, notes = measure._measure(evals)
+    assert problems == []
+    assert any("dot was not re-run" in n for n in notes)
+    monkeypatch.setattr(graphviz, "version", lambda: None)
+    assert measure._measure(evals)[1] == []
+
+
+def test_the_layout_numbers_do_not_depend_on_what_is_installed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """latest.json must be the same on a machine with Graphviz and one without."""
+    evals = make_evals(tmp_path)
+    monkeypatch.setattr(graphviz, "version", lambda: None)
+    without = measure.measure(evals)[0]
+    monkeypatch.setattr(graphviz, "version", lambda: "dot - graphviz version 9.9")
+    with_dot = measure.measure(evals)[0]
+    assert without == with_dot

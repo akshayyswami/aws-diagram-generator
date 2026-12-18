@@ -28,6 +28,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
       - run: uv sync --locked
+      # The Graphviz tests run when `dot` is installed and are skipped without it. The figures that
+      # need Graphviz or elkjs are read from evals/baseline/layout-bakeoff.json, not re-measured.
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
       # One command, same as local: pre-commit hooks, mypy, pytest with coverage,
       # then the evals re-measure and the README figure check.
       - run: make check

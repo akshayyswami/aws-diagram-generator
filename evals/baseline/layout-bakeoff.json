@@ -1,0 +1,88 @@
+{
+  "command": "uv run python evals/bakeoff/run.py --record",
+  "contenders": {
+    "dot-lr": {
+      "area": 6013512,
+      "arrows": 71,
+      "boxes": 121,
+      "cramped_titles": 0,
+      "crossings": 8,
+      "dependencies": 1,
+      "identical_bytes": true,
+      "overlaps": 0,
+      "problems": 0,
+      "refused": 0,
+      "stacks": 10,
+      "unfaithful": 0
+    },
+    "dot-tb": {
+      "area": 5678424,
+      "arrows": 71,
+      "boxes": 121,
+      "cramped_titles": 0,
+      "crossings": 8,
+      "dependencies": 1,
+      "identical_bytes": true,
+      "overlaps": 0,
+      "problems": 0,
+      "refused": 0,
+      "stacks": 10,
+      "unfaithful": 0
+    },
+    "elk-down": {
+      "area": 6247667,
+      "arrows": 71,
+      "boxes": 121,
+      "cramped_titles": 4,
+      "crossings": 9,
+      "dependencies": 2,
+      "identical_bytes": true,
+      "overlaps": 0,
+      "problems": 0,
+      "refused": 0,
+      "stacks": 10,
+      "unfaithful": 0
+    },
+    "elk-right": {
+      "area": 5976074,
+      "arrows": 71,
+      "boxes": 121,
+      "cramped_titles": 0,
+      "crossings": 9,
+      "dependencies": 2,
+      "identical_bytes": true,
+      "overlaps": 0,
+      "problems": 0,
+      "refused": 0,
+      "stacks": 10,
+      "unfaithful": 0
+    },
+    "grid": {
+      "area": 4113856,
+      "arrows": 71,
+      "boxes": 121,
+      "cramped_titles": 0,
+      "crossings": 53,
+      "dependencies": 0,
+      "identical_bytes": true,
+      "overlaps": 0,
+      "problems": 0,
+      "refused": 0,
+      "stacks": 10,
+      "unfaithful": 0
+    }
+  },
+  "recorded": "2026-12-18",
+  "rule": "Eligible: no structural problem, every box as in the IR, no cut-off title, equal bytes over runs and hash seeds. Lowest overlaps plus crossings wins; a tie goes to fewer system dependencies, then the smaller page, then the name.",
+  "seeds": [
+    "0",
+    "1",
+    "777"
+  ],
+  "tools": {
+    "dot": "dot - graphviz version 16.1.2 (20261121.0218)",
+    "elkjs": "0.12.2 (EPL-2.0 OR GPL-3.0-or-later)",
+    "node": "v26.9.0"
+  },
+  "winner": "dot-tb"
+}

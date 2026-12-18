@@ -1,14 +1,16 @@
 # Architecture
 
-Planned shape. The parser and the IR exist (M1). The layout, the writer and the scorer are M2 and M3.
+The parser and the IR exist (M1). The layout and the writer exist (M2), and the scorer reads the file they write. The independent scorer for other tools is M3.
 
 ```mermaid
 flowchart LR
     t[CloudFormation template] --> p[parse, with limits]
     p --> ir[IR: resources, frames, edges, not checked]
-    ir --> l[layout]
+    ir --> g[diagram: boxes, parents, arrows, legend]
+    g --> l[layout: Graphviz dot, or the nested grid]
     l --> w[.drawio writer]
     w --> d[.drawio file]
+    d --> x[SVG and PNG through draw.io, if asked and installed]
     d --> s[evals scorer: reads only the .drawio file]
 ```
 
@@ -19,7 +21,7 @@ The scorer sits outside the pipeline on purpose. It reads the `.drawio` file and
 ## Rules
 
 - `core/` is pure logic: no network, no disk, no model calls. It never imports from `adapters/`.
-- `adapters/` does all I/O and is passed into `core/`. That is what keeps unit tests and evals cheap. The layout engine call lives here.
+- `adapters/` does all I/O and is passed into `core/`. That is what keeps unit tests and evals cheap. The Graphviz and draw.io calls live here.
 - `cli.py` stays thin: parse, call `core/`, print. Logic that grows there moves to `core/`.
 - Same input, same bytes. Sort by logical ID, never rely on dict or set order, no timestamps.
 - Input is untrusted: size, depth and resource caps, a safe YAML loader, no project code is ever run.
@@ -36,5 +38,21 @@ The scorer sits outside the pipeline on purpose. It reads the `.drawio` file and
 | `graph.py` | Arrows, external markers and cycles (an iterative strongly connected components search). |
 | `build.py` | `build_ir(bytes)`: the one entry point. It accounts for every resource and sorts everything. |
 | `model.py` | The IR and its canonical JSON. |
+| `diagram.py` | The IR as something to draw: boxes with a parent, arrows and the legend text. No positions. |
+| `shapes.py` | Which draw.io AWS stencil and colour each known type gets, and the look of each frame. |
+| `layout.py` | The nested grid, the slot of a box (icon and label) and the least width of a frame title. |
+| `dot.py` | The DOT text to send to Graphviz and the JSON to read back. No text from the template goes into it. |
+| `drawio.py` | The writer: a diagram and its rectangles to an uncompressed `.drawio` file. Labels are plain text. |
 
-`adapters/files.py` reads a file up to the size cap plus one byte and hands the bytes to `build_ir`. The eval harness in `evals/harness/` runs the planted faults, scores the dev stacks against the labels and checks the frozen held-out files. It never parses a held-out stack.
+`adapters/files.py` reads a file up to the size cap plus one byte and hands the bytes to `build_ir`. `adapters/graphviz.py` runs `dot` (no shell, a time limit, a fixed argument list), `adapters/drawio_cli.py` runs the draw.io desktop program for SVG and PNG, and `adapters/draw.py` ties them together for the `draw` command: it picks the engine, falls back to the grid with a visible note, and returns an exit code.
+
+The eval harness in `evals/harness/` runs the planted faults, scores the dev stacks against the labels, checks the frozen held-out files, and draws the dev stacks. It never parses a held-out stack.
+
+| Harness module | Job |
+|---|---|
+| `drawfile.py` | Reads a `.drawio` file with nothing but the file: refuses a DOCTYPE, checks the structure, counts overlaps and crossings. |
+| `render.py` | Draws the dev stacks with a layout, reads each file back and checks it against the IR. |
+| `layouts.py` | The contenders of the bake-off behind one interface: the grid, Graphviz, elkjs. |
+| `winner.py` | The rule that picks the engine from the numbers. |
+
+`evals/bakeoff/run.py` runs the bake-off, and `evals/baseline/layout-bakeoff.json` is its record.

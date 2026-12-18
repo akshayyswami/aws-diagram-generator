@@ -22,11 +22,11 @@ Private context, if present: `../../briefs/aws-diagram-generator.md`. Read it fo
 
 ## Current milestone
 
-M2: layout bake-off and the `.drawio` writer (update this line as you go). M0 and M1 are done: scaffold, spec, 20 planted faults that now run in `evals/measure.py`, the parser, the IR and containment, 15 labelled stacks with the 5 held-out ones frozen in `evals/heldout.SHA256SUMS`.
+M3: the independent scorer, the LLM-only and cfn-diagram baselines, and the first run on the held-out stacks (update this line as you go). M0, M1 and M2 are done: scaffold, spec, 20 planted faults, the parser and IR, 15 labelled stacks with the 5 held-out ones frozen in `evals/heldout.SHA256SUMS`, and the layout (Graphviz dot, nested grid as the fallback) with the `.drawio` writer and a scorer that reads only the file.
 
 Guards for every session:
 
 - Never open `evals/labels/` or the stacks of the held-out split while building the parser or the layout. Write their labels in M1, freeze them with checksums, and look at them again only when M3 scores them.
 - Never run `cdk synth`, `sam build` or any code from a template's project. Templates are untrusted input.
-- No live model run and no install of a third-party tool (`brew`, `npm`) without an explicit go from the maintainer in that session. M2 may need Graphviz, M3 needs the LLM-only baseline run and cfn-diagram.
+- No live model run and no install of a third-party tool (`brew`, `npm`) without an explicit go from the maintainer in that session. M3 needs the LLM-only baseline run and cfn-diagram.
 - Nothing is committed, pushed, tagged or published without a go in that session.

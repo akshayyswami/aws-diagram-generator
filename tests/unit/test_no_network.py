@@ -46,3 +46,15 @@ def test_a_dev_stack_is_read_without_the_network(no_network: None) -> None:
     result = CliRunner().invoke(app, ["ir", str(DEV_STACK)])
     assert result.exit_code == 0
     assert not isinstance(result.exception, NetworkUsedError)
+
+
+@pytest.mark.parametrize("layout", ["grid", "auto"])
+def test_a_dev_stack_is_drawn_without_the_network(
+    no_network: None, tmp_path: Path, layout: str
+) -> None:
+    """This guards the Python process. Graphviz and draw.io are separate programs it may run."""
+    out = tmp_path / "picture.drawio"
+    result = CliRunner().invoke(app, ["draw", str(DEV_STACK), "-o", str(out), "--layout", layout])
+    assert result.exit_code == 0
+    assert not isinstance(result.exception, NetworkUsedError)
+    assert out.stat().st_size > 0

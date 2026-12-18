@@ -132,7 +132,7 @@ A folded resource is not drawn. It is counted, given a reason, and listed in the
 
 ## What is drawn with a shape
 
-About 45 common types get a box with their own name. The list is in `src/aws_diagram_generator/core/catalog.py` and is the source for the reference table that ships with the README. Any other type is drawn as a dashed generic box, listed as not checked with the code `no-icon`. It is never dropped. A generic box still has a chain, found by the tables above.
+About 45 common types get a box with their own name and a draw.io AWS icon (`core/shapes.py`). The list is in `src/aws_diagram_generator/core/catalog.py` and is the source for the reference table that ships with the README. Any other type is drawn as a dashed generic box, listed as not checked with the code `no-icon`. It is never dropped. A generic box still has a chain, found by the tables above.
 
 `AWS::CloudFormation::Stack` is drawn, and listed as not checked (`nested-stack`), because the tool does not open the nested template.
 
@@ -187,6 +187,13 @@ These do not stop a picture. Each is a note in the IR with a code, the resource 
 | `transform-not-run` | a `Transform` other than `AWS::Serverless-2016-10-31`, or an `Fn::Transform` inside a resource |
 | `for-each-not-expanded` | an `Fn::ForEach` key under `Resources`: the loop is not expanded and is not counted as a resource |
 | `invalid-resource` | an entry under `Resources` that is not a mapping with a string `Type`. It is counted as `unaccounted`, which must be 0 on a real template |
+
+Two more codes come from drawing, not from the template. They are written into the legend of the file and to stderr, and are not part of the IR:
+
+| Code | When |
+|---|---|
+| `layout-engine` | Graphviz `dot` was not found or failed, so the nested grid was drawn. With `--layout dot` nothing is written and the exit code is 3 |
+| `svg export`, `png export` | `--svg` or `--png` was asked for and draw.io was not found or failed. The `.drawio` file is still written and the exit code is 3 |
 
 ## What the number does and does not check
 

@@ -37,13 +37,13 @@ Engineers and architects on AWS who need diagrams for docs, reviews and proposal
 
 Python package: parse, IR, layout, `.drawio` writer. `core/` holds the pure logic and does no I/O. `adapters/` reads files and calls the layout engine. `cli.py` stays thin. Details and the diagram: [architecture.md](architecture.md).
 
-The layout engine is chosen in M2 by measurement, on the dev stacks only:
+The layout engine was chosen in M2 by measurement, on the dev stacks only. The three candidates:
 
 1. Graphviz `dot` with clusters, coordinates read back as JSON. System dependency.
 2. elkjs layered layout through a thin Node helper. Node dependency. elkjs is EPL-2.0, so bundling means shipping its licence.
 3. A pure-Python nested grid with no edge optimisation. A control, and a fallback with no dependencies.
 
-Lowest overlaps plus crossings, with byte-identical output over repeated runs and several `PYTHONHASHSEED` values, wins. A tie goes to fewer system dependencies. The result goes in `DECISIONS.md`.
+Lowest overlaps plus crossings, with byte-identical output over repeated runs and several `PYTHONHASHSEED` values, wins. A tie goes to fewer system dependencies. The result is in `DECISIONS.md`: Graphviz `dot`, with the nested grid as the fallback when it is not installed.
 
 A skill on top reads a repository, finds the templates and calls the CLI with `uvx aws-diagram-generator`. An MCP wrapper is added in M4 only if the skill leaves a real gap.
 
@@ -111,7 +111,7 @@ Vertical slices, one per session. Each ends with `make check` green and a change
 
 - M0 (done 2026-12-18): plan, scaffold, this spec, the faults declared in `evals/faults.yaml`, label schema and a `measure.py` that says plainly nothing is measured yet. Acceptance: `make check` green, a hand-edited README figure fails it, a planted em dash fails it.
 - M1 (done 2026-12-18): CloudFormation parser to IR: resources, placement rule, edges, folded and generic accounting, input limits. 10 dev and 5 held-out stacks with labels, the fault fixtures, the gate on. Acceptance: containment on the dev stacks measured by `make evals`, all 20 faults pass, `unaccounted` is 0, held-out labels frozen with checksums. Result: all 20 faults run and pass (10 caught, 10 allowed), 105 of 105 labelled dev resources are in the labelled frames, `unaccounted` is 0 on all 153 dev resources, and 10 held-out files are frozen in `evals/heldout.SHA256SUMS`. The dev result is a regression check, not a claim: see "What it leaves out" above. The rules are in `docs/labelling.md` and the choices in `docs/DECISIONS.md`.
-- M2: layout bake-off, keep the winner, `.drawio` writer with AWS shapes and a legend for not-checked and folded items. Acceptance: output passes a structural validator in CI, opens in draw.io locally on every dev stack, overlaps and crossings are measured from the real file.
+- M2 (done 2026-12-18): layout bake-off, keep the winner, `.drawio` writer with AWS shapes and a legend for not-checked and folded items. Acceptance: output passes a structural validator in CI, opens in draw.io locally on every dev stack, overlaps and crossings are measured from the real file. Result: Graphviz `dot` wins with 0 overlaps and 8 crossings on the 10 dev stacks against 9 for elkjs and 53 for the nested grid, all byte-identical over three hash seeds. Every dev stack was drawn by `draw` and exported to SVG and PNG by the draw.io desktop app. `draw` exists since M2 in a first form (`--layout`, `--svg`, `--png`); M4 polishes it. The choices are in `docs/DECISIONS.md`.
 - M3: independent scorer, LLM-only and cfn-diagram baselines, first run on the held-out stacks, side-by-side figure. Needs a go for the model run and for downloading cfn-diagram. Acceptance: every contender scored by one script, every README figure in an eval marker.
 - M4: CLI polish (`draw`, exit codes; `ir` exists since M1), the skill, README with pictures and a demo, `/security-review`, 0.1.0 prepared. Publishing and tagging each need a go.
 

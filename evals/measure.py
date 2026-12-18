@@ -11,8 +11,17 @@ M1 state: the parser, the IR and containment exist, so three things are measured
 * resources_unaccounted: every resource in a template must be drawn, generic or folded. Any other
   count than 0 exits 1.
 
-M2 adds the layout and scores overlaps and edge crossings from the real .drawio file. M3 adds the
-baselines and the held-out run.
+M2 state: the dev stacks are also drawn, and overlaps and arrow crossings are counted from the
+real .drawio text (`harness/drawfile.py`), never from the tool's own model.
+
+* The nested grid needs nothing installed, so it is drawn on every run and its numbers are live.
+  It also checks that the record below is still current.
+* The layout bake-off (grid, Graphviz dot, elkjs) needs tools that CI does not have. It is run by
+  `make bakeoff` and recorded in baseline/layout-bakeoff.json with the tool versions and the date.
+  The winner's numbers are read from there. When the installed Graphviz is the recorded version,
+  the winner is drawn again and must match the record.
+
+M3 adds the baselines and the held-out run.
 
 The rules do not change:
 
@@ -33,11 +42,15 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from harness import containment, frozen
+from harness import containment, drawfile, frozen, layouts, render
 from harness import faults as fault_runner
+
+from aws_diagram_generator.adapters import graphviz
 
 EVALS = Path(__file__).resolve().parent
 HELDOUT_SUMS = "heldout.SHA256SUMS"
+RECORD = "baseline/layout-bakeoff.json"
+ROW_KEYS = ("boxes", "arrows", "overlaps", "crossings")
 
 # Floors for the headline numbers. A real drop trips CI; ordinary noise does not.
 # The fault matrix has no floor: it must be perfect.
@@ -45,8 +58,13 @@ FLOORS: dict[str, float] = {"dev_containment_share": 0.98}
 
 # Counts that must not rise above these. Zero means the number is a gate, not a score.
 CEILINGS: dict[str, float] = {
+    "dev_overlaps": 0,
     "dev_stacks_refused": 0,
     "faults_failed": 0,
+    "layout_grid_cramped_titles": 0,
+    "layout_grid_overlaps": 0,
+    "layout_grid_problems": 0,
+    "layout_grid_unfaithful": 0,
     "resources_unaccounted": 0,
 }
 
@@ -148,6 +166,109 @@ def _bad_resources(resources: dict[Any, Any]) -> list[str]:
     return problems
 
 
+def _load_record(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
+    """Read the recorded bake-off. Anything wrong with it is a problem, never a guess."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, [f"{RECORD} is missing: run `make bakeoff` and commit the record"]
+    except (OSError, ValueError) as exc:
+        return None, [f"{RECORD}: cannot read ({exc})"]
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("winner"), str)
+        or not isinstance(data.get("contenders"), dict)
+    ):
+        return None, [f"{RECORD}: expected `winner` and a `contenders` mapping"]
+    contenders = data["contenders"]
+    if data["winner"] not in contenders:
+        return None, [f"{RECORD}: the winner {data['winner']} is not one of the contenders"]
+    for name in sorted({"grid", data["winner"]}):
+        row = contenders.get(name)
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), int) for k in ROW_KEYS):
+            return None, [
+                f"{RECORD}: contender {name} needs whole numbers for {', '.join(ROW_KEYS)}"
+            ]
+    return data, []
+
+
+def _layout(
+    evals: Path, labels: list[dict[str, Any]]
+) -> tuple[dict[str, object], list[str], list[str]]:
+    """Draw the dev stacks with the grid, and bring in the recorded bake-off."""
+    problems: list[str] = []
+    notes: list[str] = []
+    stacks = render.dev_stack_paths(labels, evals)
+    try:
+        drawn = render.draw_dev(stacks, layouts.grid)
+    except drawfile.RefusedError as exc:
+        problems.append(f"a drawn file could not be read back ({exc})")
+        drawn = []
+    live = render.totals(drawn)
+    for item in drawn:
+        notes.extend(f"{item.stack}: drawing: {line}" for line in item.problems + item.unfaithful)
+
+    results: dict[str, object] = {
+        "dev_crossings": None,
+        "dev_overlaps": None,
+        "layout_bakeoff": {},
+        "layout_contenders": 0,
+        "layout_grid_arrows": live["arrows"],
+        "layout_grid_boxes": live["boxes"],
+        "layout_grid_cramped_titles": live["cramped_titles"],
+        "layout_grid_crossings": live["crossings"],
+        "layout_grid_overlaps": live["overlaps"],
+        "layout_grid_problems": live["problems"],
+        "layout_grid_unfaithful": live["unfaithful"],
+        "layout_record_current": False,
+        "layout_winner": None,
+    }
+    record, record_problems = _load_record(evals / RECORD)
+    problems.extend(record_problems)
+    if record is None:
+        return results, problems, notes
+
+    contenders: dict[str, dict[str, Any]] = record["contenders"]
+    winner = record["winner"]
+    results["layout_winner"] = winner
+    results["layout_contenders"] = len(contenders)
+    results["layout_bakeoff"] = {
+        name: {k: row[k] for k in ("arrows", "crossings", "dependencies", "overlaps") if k in row}
+        for name, row in sorted(contenders.items())
+    }
+    results["dev_overlaps"] = contenders[winner]["overlaps"]
+    results["dev_crossings"] = contenders[winner]["crossings"]
+
+    current = all(contenders["grid"][k] == live[k] for k in ROW_KEYS)
+    results["layout_record_current"] = current
+    if not current:
+        problems.append(
+            f"{RECORD} is stale: the grid now draws "
+            + ", ".join(f"{live[k]} {k}" for k in ROW_KEYS)
+            + " and the record says "
+            + ", ".join(f"{contenders['grid'][k]} {k}" for k in ROW_KEYS)
+            + ". Run `make bakeoff`."
+        )
+
+    if winner.startswith("dot"):
+        recorded = (record.get("tools") or {}).get("dot")
+        have = graphviz.version()
+        if have is not None and have == recorded:
+            again = render.totals(render.draw_dev(stacks, layouts.CONTENDERS[winner]))
+            for key in ("overlaps", "crossings"):
+                if again[key] != contenders[winner][key]:
+                    problems.append(
+                        f"{winner} now gives {again[key]} {key} and the record says "
+                        f"{contenders[winner][key]}. Run `make bakeoff`."
+                    )
+        else:
+            notes.append(
+                f"dot was not re-run: installed is {have or 'none'}, the record was made with "
+                f"{recorded}"
+            )
+    return results, problems, notes
+
+
 def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     faults, problems = load_faults(evals / "faults.yaml")
     labels, label_problems = load_labels(evals / "labels")
@@ -175,6 +296,10 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
             f"{name}: the held-out file is not covered by {HELDOUT_SUMS}"
             for name in frozen.unlisted(frozen_files, heldout)
         )
+
+    layout_results, layout_problems, layout_notes = _layout(evals, labels)
+    problems.extend(layout_problems)
+    notes.extend(layout_notes)
 
     drawn = sum(1 for lab in labels for spec in lab["resources"].values() if "container" in spec)
     folded = sum(1 for lab in labels for spec in lab["resources"].values() if "folded" in spec)
@@ -206,9 +331,11 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
         "stacks_heldout": len(heldout),
         "stacks_labeled": len(labels),
         "status": (
-            "M1: parser, IR and containment. The faults and the dev stacks are measured. "
-            "The held-out stacks are frozen and are scored in M3."
+            "M2: the layout and the .drawio writer. The dev stacks are drawn, and overlaps and "
+            "crossings are counted from the file. The held-out stacks are frozen and are scored "
+            "in M3."
         ),
+        **layout_results,
     }
     return results, problems, notes
 

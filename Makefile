@@ -1,4 +1,4 @@
-.PHONY: setup fmt check evals evals-check
+.PHONY: setup fmt check evals evals-check bakeoff
 
 setup:
 	uv sync
@@ -28,3 +28,8 @@ evals-check:
 	rm -f "$$tmp"; \
 	if [ $$rc -ne 0 ]; then echo "evals-check: measure.py output differs from evals/results/latest.json (run make evals)"; exit $$rc; fi
 	uv run python scripts/check-readme-numbers.py
+
+# Re-run the layout bake-off and write evals/baseline/layout-bakeoff.json. Needs Graphviz on the
+# PATH, and node with the elkjs package: set ELKJS_DIR to its folder. CI does not run this.
+bakeoff:
+	uv run python evals/bakeoff/run.py --record
