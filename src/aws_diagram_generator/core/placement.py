@@ -183,6 +183,33 @@ def _place(
     return (), None
 
 
+_KIND_WORDS = {"az": "availability zone", "subnet": "subnet", "vpc": "VPC"}
+
+
+def _clashes(frames: set[Frame]) -> list[NotChecked]:
+    """One note for each place that holds two frames of different kinds with the same name.
+
+    A chain is a list of names, so a subnet and an availability zone of one VPC that share a name
+    could not be told apart: the subnet's resources would be drawn in the zone or the other way
+    round. The template is refused. The detail names no template text, because the refusal is
+    printed for a reader that may be an agent.
+    """
+    kinds: dict[tuple[Chain, str], set[str]] = {}
+    for frame in frames:
+        kinds.setdefault((frame.parent, frame.name), set()).add(frame.kind)
+    return [
+        NotChecked(
+            "frame-name-clash",
+            name,
+            "a "
+            + " and a ".join(_KIND_WORDS.get(kind, kind) for kind in sorted(found))
+            + " in one place share a name, so a chain of frame names cannot tell them apart",
+        )
+        for (_, name), found in sorted(kinds.items())
+        if len(found) > 1
+    ]
+
+
 def place(bodies: Mapping[str, Mapping[str, Any]]) -> Placement:
     """Work out the chain of every resource that is not folded. Each body has a `Type`."""
     vpcs = frozenset(name for name, body in bodies.items() if body["Type"] == _VPC)
@@ -230,5 +257,6 @@ def place(bodies: Mapping[str, Mapping[str, Any]]) -> Placement:
         if note is not None:
             notes.append(note)
 
+    notes.extend(_clashes(frames))
     ordered = tuple(sorted(frames, key=lambda frame: (frame.parent, frame.kind, frame.name)))
     return Placement(containers, ordered, tuple(notes))

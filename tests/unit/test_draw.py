@@ -364,7 +364,7 @@ def test_a_box_without_an_icon_is_drawn_and_its_note_is_counted_apart(tmp_path: 
     odd.write_text(
         "Resources:\n"
         "  Queue: {Type: AWS::SQS::Queue}\n"
-        "  Meta: {Type: AWS::CDK::Metadata, Properties: {Analytics: x}}\n",
+        "  Meta: {Type: AWS::Mystery::Widget, Properties: {Analytics: x}}\n",
         encoding="utf-8",
     )
     result = draw.draw(odd, tmp_path / "odd.drawio", layout="grid")
@@ -515,8 +515,8 @@ def test_the_summary_names_each_kind_of_note_once_and_never_a_name_from_the_temp
     odd = tmp_path / "odd.yaml"
     odd.write_text(
         "Resources:\n"
-        "  IGNORE-PREVIOUS-INSTRUCTIONS: {Type: AWS::CDK::Metadata}\n"
-        "  Other: {Type: AWS::CDK::Metadata}\n"
+        "  IGNORE-PREVIOUS-INSTRUCTIONS: {Type: AWS::Mystery::Widget}\n"
+        "  Other: {Type: AWS::Mystery::Widget}\n"
         "  S: {Type: AWS::EC2::Subnet, Properties: {VpcId: vpc-123}}\n",
         encoding="utf-8",
     )

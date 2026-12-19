@@ -86,6 +86,7 @@ FOLDED_TYPES: dict[str, str] = {
     "AWS::ApiGatewayV2::Integration": "API definition part",
     "AWS::ApiGatewayV2::Route": "API definition part",
     "AWS::ApiGatewayV2::Stage": "API deployment",
+    "AWS::CDK::Metadata": "CDK usage counter",
     "AWS::CloudFormation::WaitCondition": "wait condition",
     "AWS::CloudFormation::WaitConditionHandle": "wait condition",
     "AWS::EC2::EIPAssociation": "address association",

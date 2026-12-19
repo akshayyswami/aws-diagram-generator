@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "files": {
     "ecs-fargate-public-alb": {
       "first_run_sha256": "b99b38b6a90e75d715d5b8ae4b01cce5b8872e92e7af87d1e7c44e58b9be46b1",
@@ -30,7 +30,7 @@
   "graphviz": "dot - graphviz version 16.1.2 (20261121.0218)",
   "meaning": "the held-out stacks drawn again by the tool as it is on this date, compared with the files of the first held-out run",
   "tool_files": {
-    "src/aws_diagram_generator/__init__.py": "9ae5988e66ec801f4decb2f5ca5ae42a3eb0b628c7694f4809fdbce486053971",
+    "src/aws_diagram_generator/__init__.py": "13c523cdfbf8b1bc9000d424db65f7d6aa10a26f2c67b790e3b3fa98a0d96506",
     "src/aws_diagram_generator/__main__.py": "480848b9c28d852fdd6c4afb3cb10ad5a1f6cba0aab15b7bb3d3496c7e39783f",
     "src/aws_diagram_generator/adapters/__init__.py": "64534d4ad58833f2a870ed5a9d75839416836723142333b92594041f6fc52a0b",
     "src/aws_diagram_generator/adapters/draw.py": "d002cf3d809b88cbef8f99e04bfcb12d65b777939d2be274e748151deb4d6fb5",
@@ -41,7 +41,7 @@
     "src/aws_diagram_generator/cli.py": "0dc73c27b7895ac6413b90fa3fa5fc9dd57698bc7635282293e2a820602cfc73",
     "src/aws_diagram_generator/core/__init__.py": "5e8f4bf818f28393b8f83b5fe500720caba183e03b208c994c753a53428d2aa3",
     "src/aws_diagram_generator/core/build.py": "50337c1f6cba9eddb94a26df5aa20c59d3695faa124e598d2801a976977a37b7",
-    "src/aws_diagram_generator/core/catalog.py": "27af4b2c835852508278c9e52becf4ab5f85e4fb24c0714f32ad0cf3608bf98b",
+    "src/aws_diagram_generator/core/catalog.py": "bb22af5fdf182f55309711cfda388b8707f465e1509a3f2ba2ac140cc933aa72",
     "src/aws_diagram_generator/core/diagram.py": "ada2829da43614e42622f367e83e17a920ab769e7bc1f800f997aeed26354b27",
     "src/aws_diagram_generator/core/dot.py": "984cba93e4f984d29fd00e9dba730c3cba1ad146aa9d8b43cc7d62e2b0a7a394",
     "src/aws_diagram_generator/core/drawio.py": "87d25fbd2ca72c2a8103c7bd43b1b7bcb04be267d9931d678dbd530c87b8b436",
@@ -49,8 +49,8 @@
     "src/aws_diagram_generator/core/layout.py": "c5856963faa8442b692439b4a5113b17646f3581da0fc74d171980e122fe6b65",
     "src/aws_diagram_generator/core/limits.py": "188868b5f3da5571e383f0e8c91d02404ee776db020c84930bcce6d8588d078f",
     "src/aws_diagram_generator/core/loader.py": "cfed589598e165254a49e2dfe6fd9677efdd332f90411db00394692c9ebff95d",
-    "src/aws_diagram_generator/core/model.py": "9929a3db59e4362f176f05c5f131950d1e26e5e361042733ee9a2546f85fa0a4",
-    "src/aws_diagram_generator/core/placement.py": "86b5769e85b82d02e489d574ae720844223c591737ec0991ea3df283b90b7684",
+    "src/aws_diagram_generator/core/model.py": "9954eb386f34e567d803102a1fd4716b9233cac37d93078ac585c6358db251c2",
+    "src/aws_diagram_generator/core/placement.py": "7423ca89f18bd587072d650ba8edeff896c8aa777a242bdb6c2a0c8490b0caa8",
     "src/aws_diagram_generator/core/refs.py": "9ffc4b64d1954ae11bbf62170de7f0602710e3879519122a36673659141fd93c",
     "src/aws_diagram_generator/core/shapes.py": "6e2103ead856b5f7a2ff976340d909fe9fbfefd5294102307b9171c351367a80"
   }

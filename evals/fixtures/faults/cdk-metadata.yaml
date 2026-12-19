@@ -1,0 +1,23 @@
+Description: Fabricated, shaped like the template that `cdk synth` writes for one function.
+Resources:
+  Fn:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+    Metadata:
+      aws:cdk:path: DemoStack/Fn/Resource
+  CDKMetadata:
+    Type: AWS::CDK::Metadata
+    Properties:
+      Analytics: v2:deflate64:fabricated-value-for-this-fixture
+    Metadata:
+      aws:cdk:path: DemoStack/CDKMetadata/Default
+    Condition: CDKMetadataAvailable
+Conditions:
+  CDKMetadataAvailable:
+    Fn::Equals:
+      - Ref: AWS::Region
+      - eu-west-1

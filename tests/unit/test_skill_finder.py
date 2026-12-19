@@ -126,7 +126,7 @@ def test_a_symbolic_link_is_not_followed_and_is_reported(tmp_path: Path) -> None
 def test_terraform_is_named_as_not_supported(tmp_path: Path) -> None:
     put(tmp_path, "main.tf", 'resource "aws_s3_bucket" "b" {}\n')
     put(tmp_path, "modules/x/vars.tf", 'variable "a" {}\n')
-    assert find.find(tmp_path)["unsupported"] == ["terraform: 2 .tf files, not read in 0.1.0"]
+    assert find.find(tmp_path)["unsupported"] == ["terraform: 2 .tf files, not read yet"]
 
 
 def test_a_template_over_the_tools_size_limit_is_listed_as_too_large(tmp_path: Path) -> None:

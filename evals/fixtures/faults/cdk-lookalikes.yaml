@@ -1,0 +1,13 @@
+Description: Fabricated. Types that look like the CDK metadata resource and are not it.
+Resources:
+  Fn:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: index.handler
+      Code:
+        ZipFile: "def handler(event, context): return 1"
+  Trace:
+    Type: AWS::CDK::Trace
+  Notes:
+    Type: Custom::CDKMetadata

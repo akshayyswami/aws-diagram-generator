@@ -947,3 +947,77 @@ def test_the_default_limits_leave_graphviz_a_graph_it_can_lay_out_in_seconds() -
     )  # 2 seconds at 2,000 on 500 resources, minutes at 3,000
     assert DEFAULT_LIMITS.max_externals <= 1_000
     assert graphviz.TIMEOUT_SECONDS <= 30
+
+
+CLASH = """\
+Parameters:
+  ZoneParam: {Type: String}
+Resources:
+  Vpc: {Type: AWS::EC2::VPC}
+  Alpha:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, AvailabilityZone: !Ref ZoneParam}
+  Beta:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, AvailabilityZone: Alpha}
+"""
+
+
+def test_a_subnet_and_a_zone_of_one_vpc_with_one_name_refuse_the_template() -> None:
+    ir = ir_of(CLASH)
+    clash = [note for note in ir.not_checked if note.code == "frame-name-clash"]
+    assert len(clash) == 1
+    assert clash[0].subject == "Alpha"
+    assert ir.refused
+    assert ir.exit_code == 1
+
+
+def test_the_clash_note_names_the_two_kinds_and_no_text_of_the_template() -> None:
+    note = next(n for n in ir_of(CLASH).not_checked if n.code == "frame-name-clash")
+    assert "subnet" in note.detail
+    assert "availability zone" in note.detail
+    assert "Alpha" not in note.detail
+    assert "Vpc" not in note.detail
+
+
+def test_the_same_names_in_two_vpcs_do_not_clash() -> None:
+    ir = ir_of(
+        """\
+        Resources:
+          VpcOne: {Type: AWS::EC2::VPC}
+          Alpha:
+            Type: AWS::EC2::Subnet
+            Properties: {VpcId: !Ref VpcOne, AvailabilityZone: eu-west-1a}
+          VpcTwo: {Type: AWS::EC2::VPC}
+          Beta:
+            Type: AWS::EC2::Subnet
+            Properties: {VpcId: !Ref VpcTwo, AvailabilityZone: Alpha}
+        """
+    )
+    assert not ir.refused
+    assert all(note.code != "frame-name-clash" for note in ir.not_checked)
+
+
+def test_a_zone_name_is_not_a_clash_with_itself() -> None:
+    """Two subnets in one zone share one zone frame. That is not two frames with one name."""
+    assert not ir_of(NETWORK).refused
+
+
+def test_a_subnet_named_like_a_selected_zone_of_its_own_vpc_refuses_the_template() -> None:
+    """The case a security review described: the zone frame of `Select [0, GetAZs]` is `Az0`."""
+    ir = ir_of(
+        """\
+        Parameters:
+          ZoneParam: {Type: String}
+        Resources:
+          Vpc: {Type: AWS::EC2::VPC}
+          Az0:
+            Type: AWS::EC2::Subnet
+            Properties: {VpcId: !Ref Vpc, AvailabilityZone: !Ref ZoneParam}
+          Other:
+            Type: AWS::EC2::Subnet
+            Properties: {VpcId: !Ref Vpc, AvailabilityZone: !Select [0, !GetAZs ""]}
+        """
+    )
+    assert ir.refused
+    assert [n.subject for n in ir.not_checked if n.code == "frame-name-clash"] == ["Az0"]

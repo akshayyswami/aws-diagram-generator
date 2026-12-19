@@ -24,6 +24,7 @@ REFUSAL_CODES = frozenset(
     {
         "alias",
         "duplicate-key",
+        "frame-name-clash",
         "not-a-template",
         "parse-error",
         "too-deep",

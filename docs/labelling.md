@@ -127,6 +127,7 @@ A folded resource is not drawn. It is counted, given a reason, and listed in the
 | `AWS::ApiGatewayV2::Integration` | API definition part |
 | `AWS::ApiGatewayV2::Deployment` | API deployment |
 | `AWS::ApiGatewayV2::Stage` | API deployment |
+| `AWS::CDK::Metadata` | CDK usage counter |
 | `AWS::CloudFormation::WaitCondition` | wait condition |
 | `AWS::CloudFormation::WaitConditionHandle` | wait condition |
 
@@ -165,6 +166,7 @@ The tool refuses a template, with a non-zero exit and one of these codes, when i
 | `too-deep` | 64 levels of nesting | real templates stay under about 25 |
 | `unsafe-tag` | any YAML tag outside the CloudFormation set | `!!python/object` and the like |
 | `alias` | any YAML alias or merge key | CloudFormation does not support them either |
+| `frame-name-clash` | a subnet and an availability zone of one VPC with the same name | a chain of frame names could not tell the two apart, so one of them would be drawn as the other |
 | `duplicate-key` | any mapping with a repeated key | what is drawn would depend on the loader |
 | `parse-error` | text that is not JSON or YAML | |
 | `not-a-template` | no `Resources` mapping | |

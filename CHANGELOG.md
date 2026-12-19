@@ -4,6 +4,20 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+### Fixed
+
+- The README links to `docs/` files with full https addresses. On the PyPI page of 0.1.0 the seven relative links did not open. A test fails when a README link is relative.
+- The README no longer says that 0.1.0 is "prepared and not published".
+- A subnet and an availability zone of one VPC with the same name are refused with `frame-name-clash`. A chain of frame names could not tell them apart, so one of the two was drawn as the other (the zone frame of `Select [0, GetAZs]` is `Az0`, so a subnet with the ID `Az0` and no resolvable zone was enough). The refusal text holds no name from the template. Keying frames by kind would draw such a template, changes the IR and the labels' rule, and is left for 0.2.
+
+### Changed
+
+- `AWS::CDK::Metadata`, the usage counter that every synthesized CDK template holds, is folded: counted and listed in the legend, not drawn, no `no-icon` note. Only that exact type is folded. A planted fault pair covers it: the template with the resource, and two look-alike types (`AWS::CDK::Trace`, `Custom::CDKMetadata`) that stay generic boxes. The fold table in `docs/labelling.md` lists it. The dev scores did not move and the five held-out drawings are byte-identical to the first run, but the tool changed after the freeze, so the held-out figure stays "not blind".
+- The finder script of the skill says a Terraform file is "not read yet" instead of "not read in 0.1.0".
+- 24 planted faults in 12 pairs, from 20 in 10.
+
 ## [0.1.0] - 2026-12-18
 
 ### Added (M4: CLI polish, the skill, pictures, 0.1.0 prepared)

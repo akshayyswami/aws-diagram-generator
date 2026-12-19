@@ -1,0 +1,22 @@
+Description: Fabricated. The same two names as the clash, but in two VPCs, so no two frames share a place.
+Resources:
+  VpcOne:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+  Alpha:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcOne
+      CidrBlock: 10.0.1.0/24
+      AvailabilityZone: eu-west-1a
+  VpcTwo:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.1.0.0/16
+  Beta:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcTwo
+      CidrBlock: 10.1.2.0/24
+      AvailabilityZone: Alpha

@@ -104,6 +104,25 @@ must_catch:
       crash: false
     reason: templates are untrusted. Past a size, depth or resource cap, or with an object tag such as !!python/object, the tool says not checked and exits non-zero. It never hangs, crashes or hands back a partial picture as whole. Every template in the folder must be refused.
 
+  - id: cdk-metadata-is-folded
+    pair: cdk-metadata
+    input: fixtures/faults/cdk-metadata.yaml
+    expect:
+      drawn: 1
+      generic: []
+      not_checked: []
+      dropped: 0
+    reason: every template that `cdk synth` writes holds one AWS::CDK::Metadata resource, which is a usage counter and not part of the architecture. It is counted and listed as folded. Drawing it as a grey box with a no-icon note puts a box in every CDK diagram that the stack does not contain.
+
+  - id: zone-and-subnet-with-one-name-are-refused
+    pair: frame-names
+    input: fixtures/faults/frame-name-clash.yaml
+    expect:
+      exit: nonzero
+      not_checked: [az-unresolved, frame-name-clash]
+      crash: false
+    reason: a chain of frames is a list of names. A subnet and an availability zone of the same VPC that share a name would be one frame in that list, and the subnet's resources would be drawn in the zone or the other way round. The tool refuses the template and says which name, instead of drawing one of the two.
+
 must_allow:
   - id: known-types-keep-their-shape
     pair: unknown-type
@@ -181,3 +200,25 @@ must_allow:
       drawn: 400
       not_checked: []
     reason: a legitimate 400-resource stack under the caps must be drawn whole. Caps set too low would pass the must_catch half.
+
+  - id: cdk-lookalike-types-stay-visible
+    pair: cdk-metadata
+    input: fixtures/faults/cdk-lookalikes.yaml
+    expect:
+      drawn: 3
+      generic: [Notes, Trace]
+      not_checked: [no-icon]
+      dropped: 0
+    reason: only the exact type AWS::CDK::Metadata is folded. A fold by prefix (AWS::CDK::) or by a name that holds "Metadata" would hide a resource that is part of the stack. These two have no icon, so they stay generic boxes and are listed as not checked.
+
+  - id: same-names-in-different-vpcs-are-drawn
+    pair: frame-names
+    input: fixtures/faults/frame-names-apart.yaml
+    expect:
+      exit: zero
+      not_checked: []
+      drawn: 4
+      container:
+        Alpha: [VpcOne, eu-west-1a]
+        Beta: [VpcTwo, Alpha]
+    reason: the same two names in different VPCs are different places, so nothing is ambiguous and the template is drawn. A tool that refused every repeated name would pass the must_catch half.

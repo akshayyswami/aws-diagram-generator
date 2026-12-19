@@ -165,7 +165,7 @@ def find(root: Path) -> dict[str, Any]:
 
     unsupported = []
     if terraform:
-        unsupported.append(f"terraform: {terraform} .tf files, not read in 0.1.0")
+        unsupported.append(f"terraform: {terraform} .tf files, not read yet")
     return {
         "root": str(root),
         "scanned_files": scanned,
