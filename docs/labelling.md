@@ -21,7 +21,7 @@ The rule: a resource sits in the lowest frame that holds all of its subnets. In 
 
 The AZ frame is named from the subnet's `AvailabilityZone` property.
 
-- `Fn::Select` of an index `n` over `Fn::GetAZs` with an empty string or `AWS::Region`: the frame is named `Az<n>`, so `Az0` for index 0. The index may be written as a number or a string.
+- `Fn::Select` of an index `n` over `Fn::GetAZs` with an empty string or `AWS::Region`: the frame is named `Az<n>`, so `Az0` for index 0. The index may be written as a number or as a string of ASCII digits, at most 9 of them. Any other string, such as a superscript two or a very long run of digits, is not an index.
 - A plain string such as `us-east-1a`: the frame is named with that string.
 - Anything else, or no `AvailabilityZone` at all: the subnet sits directly under its VPC, with no AZ frame, and the tool lists it as not checked (`az-unresolved`).
 
@@ -166,7 +166,7 @@ The tool refuses a template, with a non-zero exit and one of these codes, when i
 | `too-deep` | 64 levels of nesting | real templates stay under about 25 |
 | `unsafe-tag` | any YAML tag outside the CloudFormation set | `!!python/object` and the like |
 | `alias` | any YAML alias or merge key | CloudFormation does not support them either |
-| `frame-name-clash` | a subnet and an availability zone of one VPC with the same name | a chain of frame names could not tell the two apart, so one of them would be drawn as the other |
+| `frame-name-clash` | a subnet and an availability zone of one VPC with the same name | a chain of frame names could not tell the two apart, so one of them would be drawn as the other. The text is fixed and holds no name from the template. |
 | `duplicate-key` | any mapping with a repeated key | what is drawn would depend on the loader |
 | `parse-error` | text that is not JSON or YAML | |
 | `not-a-template` | no `Resources` mapping | |

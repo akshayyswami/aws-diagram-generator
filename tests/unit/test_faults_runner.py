@@ -218,4 +218,4 @@ def test_the_real_faults_all_pass() -> None:
     ]
     report = faults.run_faults(entries, ROOT / "evals")
     assert report.failures == []
-    assert (report.run, report.caught, report.allowed) == (24, 12, 12)
+    assert (report.run, report.caught, report.allowed) == (26, 13, 13)

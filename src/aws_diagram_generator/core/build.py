@@ -127,6 +127,10 @@ def build_ir(data: bytes, limits: Limits = DEFAULT_LIMITS, options: Options | No
     ]
 
     placement = place(bodies)
+    clash = next((note for note in placement.notes if note.code == "frame-name-clash"), None)
+    if clash is not None:
+        # Refused like every other refusal: blank, with a fixed text and nothing from the template.
+        return _refused(clash.code, clash.detail, options)
     notes.extend(placement.notes)
     resources: list[Resource] = []
     for node in nodes:

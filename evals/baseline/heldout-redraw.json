@@ -40,7 +40,7 @@
     "src/aws_diagram_generator/adapters/safe_io.py": "9f9fbe9cbf4e321c4a7f351bf468dbb83f370ab085a385f45541c36c8f8e5472",
     "src/aws_diagram_generator/cli.py": "0dc73c27b7895ac6413b90fa3fa5fc9dd57698bc7635282293e2a820602cfc73",
     "src/aws_diagram_generator/core/__init__.py": "5e8f4bf818f28393b8f83b5fe500720caba183e03b208c994c753a53428d2aa3",
-    "src/aws_diagram_generator/core/build.py": "50337c1f6cba9eddb94a26df5aa20c59d3695faa124e598d2801a976977a37b7",
+    "src/aws_diagram_generator/core/build.py": "492240889184c22d7d3a399b46b9e2d9361177d7246ea32d7e3fbd18c4b569f1",
     "src/aws_diagram_generator/core/catalog.py": "bb22af5fdf182f55309711cfda388b8707f465e1509a3f2ba2ac140cc933aa72",
     "src/aws_diagram_generator/core/diagram.py": "ada2829da43614e42622f367e83e17a920ab769e7bc1f800f997aeed26354b27",
     "src/aws_diagram_generator/core/dot.py": "984cba93e4f984d29fd00e9dba730c3cba1ad146aa9d8b43cc7d62e2b0a7a394",
@@ -50,7 +50,7 @@
     "src/aws_diagram_generator/core/limits.py": "188868b5f3da5571e383f0e8c91d02404ee776db020c84930bcce6d8588d078f",
     "src/aws_diagram_generator/core/loader.py": "cfed589598e165254a49e2dfe6fd9677efdd332f90411db00394692c9ebff95d",
     "src/aws_diagram_generator/core/model.py": "9954eb386f34e567d803102a1fd4716b9233cac37d93078ac585c6358db251c2",
-    "src/aws_diagram_generator/core/placement.py": "7423ca89f18bd587072d650ba8edeff896c8aa777a242bdb6c2a0c8490b0caa8",
+    "src/aws_diagram_generator/core/placement.py": "12e32bc138538927707a1755367d3fbbc1145a6efc4c0f1d98b0d7a82d8f3de0",
     "src/aws_diagram_generator/core/refs.py": "9ffc4b64d1954ae11bbf62170de7f0602710e3879519122a36673659141fd93c",
     "src/aws_diagram_generator/core/shapes.py": "6e2103ead856b5f7a2ff976340d909fe9fbfefd5294102307b9171c351367a80"
   }

@@ -56,11 +56,11 @@ must_allow:
 def test_declared_faults_are_two_sided_pairs() -> None:
     entries, problems = measure.load_faults(ROOT / "evals" / "faults.yaml")
     assert problems == []
-    assert len(entries) == 24
+    assert len(entries) == 26
     pairs: dict[str, set[str]] = {}
     for entry in entries:
         pairs.setdefault(entry["pair"], set()).add(entry["side"])
-    assert len(pairs) == 12
+    assert len(pairs) == 13
     assert all(sides == {"must_catch", "must_allow"} for sides in pairs.values())
 
 
@@ -148,11 +148,11 @@ def test_measure_reports_the_m3_state_of_the_real_evals() -> None:
     results, problems = measure.measure()
     assert problems == []
     assert measure.violations(results) == []
-    assert results["faults_declared"] == 24
-    assert results["fault_pairs"] == 12
-    assert results["faults_run"] == 24
-    assert results["faults_caught"] == 12
-    assert results["faults_allowed"] == 12
+    assert results["faults_declared"] == 26
+    assert results["fault_pairs"] == 13
+    assert results["faults_run"] == 26
+    assert results["faults_caught"] == 13
+    assert results["faults_allowed"] == 13
     assert results["faults_failed"] == 0
     assert results["resources_unaccounted"] == 0
     assert results["stacks_labeled"] == results["dev_stacks"] + results["stacks_heldout"]

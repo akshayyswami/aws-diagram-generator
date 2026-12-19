@@ -119,9 +119,19 @@ must_catch:
     input: fixtures/faults/frame-name-clash.yaml
     expect:
       exit: nonzero
-      not_checked: [az-unresolved, frame-name-clash]
+      not_checked: [frame-name-clash]
       crash: false
-    reason: a chain of frames is a list of names. A subnet and an availability zone of the same VPC that share a name would be one frame in that list, and the subnet's resources would be drawn in the zone or the other way round. The tool refuses the template and says which name, instead of drawing one of the two.
+    reason: a chain of frames is a list of names. A subnet and an availability zone of the same VPC that share a name would be one frame in that list, and the subnet's resources would be drawn in the zone or the other way round. The tool refuses the template with a fixed text and no name from the template, instead of drawing one of the two.
+
+  - id: zone-index-that-is-not-a-digit-is-not-checked
+    pair: select-index
+    input: fixtures/faults/select-index-not-a-digit.yaml
+    expect:
+      crash: false
+      exit: zero
+      not_checked: [az-unresolved]
+      drawn: 3
+    reason: str.isdigit() is true for a superscript two and int() raises on it, and on a string of more than 4300 digits. The tool then ended in a traceback with the exit code of a refusal. A zone index that is not plain digits is a zone the tool cannot name, so it is listed as not checked and the subnets are drawn in the VPC.
 
 must_allow:
   - id: known-types-keep-their-shape
@@ -222,3 +232,16 @@ must_allow:
         Alpha: [VpcOne, eu-west-1a]
         Beta: [VpcTwo, Alpha]
     reason: the same two names in different VPCs are different places, so nothing is ambiguous and the template is drawn. A tool that refused every repeated name would pass the must_catch half.
+
+  - id: zone-index-of-plain-digits-names-the-zone
+    pair: select-index
+    input: fixtures/faults/select-index-is-a-digit.yaml
+    expect:
+      crash: false
+      exit: zero
+      not_checked: []
+      drawn: 3
+      container:
+        First: [Vpc, Az0]
+        Second: [Vpc, Az1]
+    reason: an index written as a string of digits or as a number names the zone, so the check for the other kind must not reject it.

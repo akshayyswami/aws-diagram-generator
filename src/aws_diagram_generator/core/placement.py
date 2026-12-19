@@ -74,12 +74,21 @@ def _values_at(body: Mapping[str, Any], pattern: catalog.Pattern) -> list[Any]:
     return nodes
 
 
+_MAX_INDEX_DIGITS = 9
+
+
 def _index(value: Any) -> int | None:
     if isinstance(value, bool):
         return None
     if isinstance(value, int):
         return value if value >= 0 else None
-    if isinstance(value, str) and value.isdigit():
+    # isdigit() is true for a superscript two, which int() rejects, and int() stops at 4300 digits.
+    if (
+        isinstance(value, str)
+        and value.isascii()
+        and value.isdecimal()
+        and len(value) <= _MAX_INDEX_DIGITS
+    ):
         return int(value)
     return None
 
@@ -183,7 +192,7 @@ def _place(
     return (), None
 
 
-_KIND_WORDS = {"az": "availability zone", "subnet": "subnet", "vpc": "VPC"}
+_KIND_WORDS = {"az": "an availability zone", "subnet": "a subnet", "vpc": "a VPC"}
 
 
 def _clashes(frames: set[Frame]) -> list[NotChecked]:
@@ -200,12 +209,11 @@ def _clashes(frames: set[Frame]) -> list[NotChecked]:
     return [
         NotChecked(
             "frame-name-clash",
-            name,
-            "a "
-            + " and a ".join(_KIND_WORDS.get(kind, kind) for kind in sorted(found))
+            None,
+            " and ".join(_KIND_WORDS.get(kind, f"a {kind}") for kind in sorted(found))
             + " in one place share a name, so a chain of frame names cannot tell them apart",
         )
-        for (_, name), found in sorted(kinds.items())
+        for found in (kinds[key] for key in sorted(kinds))
         if len(found) > 1
     ]
 
