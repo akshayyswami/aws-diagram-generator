@@ -1,6 +1,6 @@
 [project]
 name = "aws-diagram-generator"
-version = "0.1.1"
+version = "0.1.2"
 description = "Architecture diagrams compiled from your infrastructure code, not imagined by a model."
 readme = "README.md"
 license = "MIT"

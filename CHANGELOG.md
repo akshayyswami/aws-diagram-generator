@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-21
+
 ### Added
 
 - Two recorded end-to-end runs of the skill in Claude Code: `skill-evals/first-e2e.json` (the skill as released in 0.1.1: 2 runs, none passed all six checks, because the finder script was not run and the answer did not use the summary line's words) and `skill-evals/last-e2e.json` (after the change below: 2 runs, 1 passed all six). `measure.py` reads both, the README states them with eval markers, and CI checks that the latest is for the current description.
@@ -11,6 +13,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- The README Troubleshooting table lists `not checked: implicit-resource`, which the first SAM template of the 0.1.2 own-data run showed (a function with an `Api` event and no declared API). The code was already in `docs/labelling.md`.
+- CI and the release workflow use `astral-sh/setup-uv` 10.4.2 (was 10.3.3), pinned by commit.
 - The skill: step 1 runs the finder script first even when there is one template and Glob or Grep would find it, and step 4 copies the summary line exactly as printed. The description is unchanged.
 
 ### Fixed

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-21",
   "files": {
     "ecs-fargate-public-alb": {
       "first_run_sha256": "b99b38b6a90e75d715d5b8ae4b01cce5b8872e92e7af87d1e7c44e58b9be46b1",
@@ -30,7 +30,7 @@
   "graphviz": "dot - graphviz version 16.1.2 (20261121.0218)",
   "meaning": "the held-out stacks drawn again by the tool as it is on this date, compared with the files of the first held-out run",
   "tool_files": {
-    "src/aws_diagram_generator/__init__.py": "13c523cdfbf8b1bc9000d424db65f7d6aa10a26f2c67b790e3b3fa98a0d96506",
+    "src/aws_diagram_generator/__init__.py": "257a7f3c0fb0fe15d8c788ce5b91ae5ebe0443dd0fb67255b94feee9bc411dd1",
     "src/aws_diagram_generator/__main__.py": "480848b9c28d852fdd6c4afb3cb10ad5a1f6cba0aab15b7bb3d3496c7e39783f",
     "src/aws_diagram_generator/adapters/__init__.py": "64534d4ad58833f2a870ed5a9d75839416836723142333b92594041f6fc52a0b",
     "src/aws_diagram_generator/adapters/draw.py": "d002cf3d809b88cbef8f99e04bfcb12d65b777939d2be274e748151deb4d6fb5",

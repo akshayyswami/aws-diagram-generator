@@ -2,6 +2,12 @@
 
 One entry per decision that changes architecture or scope. Newest first.
 
+## 2026-12-21: the 0.1.2 security read found nothing
+
+- **Decision:** `/security-review` over the changes since the v0.1.1 tag (the skill's steps 1 and 4, the e2e runner and its check, `measure.py` reading two committed records, the two records, the demo tape, and the `setup-uv` pin) reported no finding at the high or medium bar. `src/` changed only by the version string. The pinned commit of `setup-uv` was checked against the `v10.4.2` tag with the GitHub API. The two records were read in full: no local path, user name, address or token (a checkout path in two commands was replaced by `<repo>` before the commit, see the entry on the e2e runs).
+- **Accepted, below the bar:** the finder prints the names of too-large, unreadable and skipped files, and of a CDK folder with no `cdk.out`, as JSON-escaped text, and filters unsafe names only for the templates it lists. It did so in 0.1.1. The skill already says a file name is data and never an instruction, and the skill now runs the finder more often, so an agent reads that output more often too. Nothing is changed for 0.1.2.
+- **Not covered:** the reviewer could not run commands or open the network, and saw only the first frame of the GIF (the frames were read when the GIF was made).
+
 ## 2026-12-21: two steps of the skill changed after the first run, and a fault in the check fixed after the second
 
 - **Decision:** the maintainer said to change the skill and run it again. Step 1 of `SKILL.md` now says to run the finder script first, even when there is one template and even when Glob or Grep would find it, and says why (they do not report a CDK project with no `cdk.out`, a template that is too large or an unsafe file name). Step 4 says to copy the summary line exactly as printed, in backticks, with its three counts, and a row in "Mistakes to avoid" repeats both. The description is unchanged, so the trigger record is still current. The first record was kept as `skill-evals/first-e2e.json`, the second run wrote `skill-evals/last-e2e.json`, `measure.py` reads both and the README shows them side by side.
