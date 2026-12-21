@@ -106,6 +106,10 @@ uv tool install aws-diagram-generator
 aws-diagram-generator draw path/to/template.yaml
 ```
 
+The installed command on the demo stack, then on a fabricated template it refuses to draw, which writes no file. Recorded with the 0.1.1 package from PyPI and [vhs](https://github.com/charmbracelet/vhs), from [docs/demo.tape](https://github.com/akshayyswami/aws-diagram-generator/blob/main/docs/demo.tape):
+
+![A terminal. The command draws the sample stack and prints a summary line with the counts of drawn, folded and not checked resources. It then refuses a template in which a zone and a subnet share a name, and a listing shows that no file was written for it.](https://raw.githubusercontent.com/akshayyswami/aws-diagram-generator/main/docs/img/demo.gif)
+
 It needs Python 3.12 or newer, which uv fetches. Two programs are optional and are not part of this tool: Graphviz (`brew install graphviz`) for a layout that avoids crossings, and the draw.io desktop app, only for `--svg` and `--png`.
 
 ## Add it to your agent

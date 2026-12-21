@@ -159,6 +159,13 @@ One entry per decision that changes architecture or scope. Newest first.
 - **Why:** a stack picked because the tool looks best on it would be a form of tuning. On this stack the tool and the model alone tie on every count, and the README says so next to the pictures. What the pictures add to the tables is what the counts do not see: icons and frames against plain boxes, and a very different amount of clutter in the third.
 - **Not done:** a GIF. The tool is a command that writes a file, and the picture of the file is the demo.
 
+## 2026-12-19: a terminal GIF, after all
+
+- **Decision:** `docs/img/demo.gif` (about 80 KB, 15 seconds), rendered by vhs 0.12.1 from `docs/demo.tape`, sits in the README's Install section. It shows the installed command drawing the demo stack, then refusing the fabricated `frame-name-clash` template, and a listing that shows no file was written for it. It was recorded with the 0.1.1 package from PyPI in an isolated tool folder, so the output on screen is what that command printed. The two templates are copied out of sight into a scratch folder first, and both are public or fabricated; no held-out stack is used.
+- **Why:** it supersedes the "Not done: a GIF" line of 2026-12-18. The picture of the file is still the main demo. The GIF adds what a picture cannot: the command a user types, the summary line with its "not checked" count, and a refusal that writes nothing. The README alt text holds no figure, because the numbers on screen are not in `evals/results/latest.json`.
+- **Not done:** a GIF of the skill in Claude Code, because the skill has not been run end to end.
+- **Alternatives:** asciinema (needs a player, does not show on a GitHub README); a screen recording of draw.io opening the file (a large file, and draw.io is not part of this tool).
+
 ## 2026-12-18: the live trigger test, and the run that was not made
 
 - **Decision:** the skill's description is tested live once: 7 requests (3 that should start it, 4 that should not), 2 runs each, `claude -p` with `claude-sonnet-5-5` in a clean session with this plugin loaded and read-only tools. 14 of 14 runs did what the case expects, at an estimated 0.73 dollars at list prices on the subscription. The record carries a hash of the description, and a test fails when the description changes without a new run. A second live check, one full run of the skill from request to file, was asked for and not approved, so `evals/run_skill_e2e.py` exists, is tested offline and has not been run, and the README says so.

@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- A terminal GIF in the README (`docs/img/demo.gif`, rendered from `docs/demo.tape` with vhs): the command on the demo stack, then a refusal that writes no file.
+
 ### Fixed
 
 - The README and `docs/SPEC.md` said the two marketplace install lines were not run. They were run on 2026-12-18 as `claude plugin marketplace add` and `claude plugin install` in a throwaway config folder, against 0.1.0. Both now say that, and that they have not been typed as `/plugin` commands in a session.
