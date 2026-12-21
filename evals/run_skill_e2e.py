@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -74,7 +75,10 @@ def _allowed(command: str) -> bool:
         return False
     if command.startswith("aws-diagram-generator draw "):
         return True
-    words = command.split()
+    try:
+        words = shlex.split(command)  # the skill asks for single-quoted paths, so read quotes
+    except ValueError:
+        return False
     return (
         words[:2] == ["python3", "-I"]
         and len(words) > 2
@@ -125,12 +129,17 @@ def judge(items: list[dict[str, Any]], folder: Path, output: str) -> dict[str, b
     }
 
 
+def _redact(text: str) -> str:
+    """The record is committed to a public repo: it keeps no path of the maintainer's machine."""
+    return text.replace(str(REPO), "<repo>")
+
+
 def summarize(items: list[dict[str, Any]], folder: Path, output: str) -> dict[str, Any]:
     result: dict[str, Any] = next((i for i in reversed(items) if i.get("type") == "result"), {})
     return {
         "checks": judge(items, folder, output),
-        "commands": _commands(items),
-        "final_answer": _final_answer(items),
+        "commands": [_redact(command) for command in _commands(items)],
+        "final_answer": _redact(_final_answer(items)),
         "turns": int(result.get("num_turns", 0)),
         "cost_usd": float(result.get("total_cost_usd", 0.0)),
     }

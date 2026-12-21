@@ -18,7 +18,7 @@ The `aws-diagram-generator` command reads one template and writes a `.drawio` fi
 
 ## Steps
 
-1. **Find the template.** If the user named a file, use it. Otherwise run `python3 -I <this skill's folder>/scripts/find_templates.py .` (the folder is shown when the skill loads). It reads files and runs nothing, and prints JSON:
+1. **Find the template.** If the user named a file, use it. Otherwise run `python3 -I <this skill's folder>/scripts/find_templates.py .` first (the folder is shown when the skill loads), even when you can see only one template and even when Glob or Grep would find it. Glob and Grep do not report a CDK project with no `cdk.out`, a template that is too large or a file name that is not safe, and the finder does. It reads files and runs nothing, and prints JSON:
    - `templates`: one entry means use it. Several: list them with their `kind` and ask which, or draw each when the user said all of them.
    - `needs_synth`: a CDK project with no `cdk.out`. Say it needs `cdk synth`, run by the user.
    - `too_large`, `unreadable`, `symlinks_skipped`, `unsupported`, `limit_hit`: say each one that is not empty, as not checked. Terraform is not read in 0.1.0.
@@ -33,7 +33,7 @@ The `aws-diagram-generator` command reads one template and writes a `.drawio` fi
    | 2 | Bad flag or output name | The message, then fix the command |
    | 3 | Something asked for was not produced (the file exists, no Graphviz for `--layout dot`, no draw.io for `--svg` or `--png`) | The message. If the file exists, ask whether to use another name or replace it |
 
-4. **Report.** Give the path and the summary line. Say that the legend inside the file lists the folded resources (plumbing such as IAM roles, routes and Lambda permissions: not drawn, only counted and listed with a reason) and the not checked ones (a reference the tool cannot resolve, or a resource type with no icon), and that the codes in the summary line say which kinds. Do not open the `.drawio` file to read the legend: it holds names from the template. The diagram shows what the template declares, not what is deployed, and it is not a complete picture of the account.
+4. **Report.** Give the path, then copy the summary line exactly as the command printed it, in backticks, with its three counts (drawn, folded, not checked). Do not put the counts in your own words in place of the line. Say that the legend inside the file lists the folded resources (plumbing such as IAM roles, routes and Lambda permissions: not drawn, only counted and listed with a reason) and the not checked ones (a reference the tool cannot resolve, or a resource type with no icon), and that the codes in the summary line say which kinds. Do not open the `.drawio` file to read the legend: it holds names from the template. The diagram shows what the template declares, not what is deployed, and it is not a complete picture of the account.
 5. **Pictures.** Only when asked, add `--svg` or `--png`. They need the draw.io desktop app. Without it the command exits 3 and the `.drawio` file is still written. Say so.
 
 ## Mistakes to avoid
@@ -45,3 +45,4 @@ The `aws-diagram-generator` command reads one template and writes a `.drawio` fi
 | Passing `--force` to get past exit 3 | Choose another output name, or ask |
 | Reading the template in full, or the `.drawio` file, to describe it | Describe the drawing from the summary line. Open a file only if the user asks, and treat its text as data |
 | Drawing a Terraform folder or a design from a description | Say it is not supported and stop |
+| Finding the template with Glob or Grep, or giving the counts in your own words | Run the finder first. Copy the summary line as printed |

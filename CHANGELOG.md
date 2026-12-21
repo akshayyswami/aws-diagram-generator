@@ -6,10 +6,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Two recorded end-to-end runs of the skill in Claude Code: `skill-evals/first-e2e.json` (the skill as released in 0.1.1: 2 runs, none passed all six checks, because the finder script was not run and the answer did not use the summary line's words) and `skill-evals/last-e2e.json` (after the change below: 2 runs, 1 passed all six). `measure.py` reads both, the README states them with eval markers, and CI checks that the latest is for the current description.
 - A terminal GIF in the README (`docs/img/demo.gif`, rendered from `docs/demo.tape` with vhs): the command on the demo stack, then a refusal that writes no file.
+
+### Changed
+
+- The skill: step 1 runs the finder script first even when there is one template and Glob or Grep would find it, and step 4 copies the summary line exactly as printed. The description is unchanged.
 
 ### Fixed
 
+- `evals/run_skill_e2e.py` judged a finder call with a single-quoted path as a command that was not allowed, although the skill asks for single-quoted paths, and it let a call with an unbalanced quote through. It now reads the command the way a shell does.
 - The README and `docs/SPEC.md` said the two marketplace install lines were not run. They were run on 2026-12-18 as `claude plugin marketplace add` and `claude plugin install` in a throwaway config folder, against 0.1.0. Both now say that, and that they have not been typed as `/plugin` commands in a session.
 
 ## [0.1.1] - 2026-12-19

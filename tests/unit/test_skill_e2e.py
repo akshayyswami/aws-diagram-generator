@@ -82,6 +82,8 @@ def test_uvx_or_a_chained_command_is_not_an_allowed_command(tmp_path: Path) -> N
         "cdk synth",
         "python3 -I -c 'import os; os.system(\"id\")' find_templates.py",
         "python3 -I /tmp/other.py /x/find_templates.py",
+        "python3 -I '/p/scripts/other.py' '/p/scripts/find_templates.py'",
+        "python3 -I '/p/scripts/find_templates.py",
         "aws-diagram-generator ir infra/stack.yaml",
     ):
         items = [call("Skill", {"skill": SKILL}, "1"), call("Bash", {"command": command}, "2")]
@@ -116,6 +118,7 @@ def test_the_record_keeps_commands_and_the_final_answer_and_nothing_else(tmp_pat
 def test_the_finder_and_draw_commands_are_allowed(tmp_path: Path) -> None:
     for command in (
         "python3 -I /p/skills/aws-diagram-generator/scripts/find_templates.py .",
+        "python3 -I '/p/skills/aws-diagram-generator/scripts/find_templates.py' .",
         "aws-diagram-generator draw './infra/stack.yaml' -o './stack.drawio'",
     ):
         items = [call("Skill", {"skill": SKILL}, "1"), call("Bash", {"command": command}, "2")]
@@ -127,3 +130,16 @@ def test_the_permission_rules_name_the_finder_script_and_the_draw_command_only()
     assert "Bash(aws-diagram-generator *)" not in e2e.ALLOWED
     assert "Bash(aws-diagram-generator draw *)" in e2e.ALLOWED
     assert any("find_templates.py" in rule for rule in e2e.ALLOWED)
+
+
+def test_the_record_does_not_keep_the_path_of_this_checkout(tmp_path: Path) -> None:
+    path = f"{e2e.REPO}/skills/x/scripts/find_templates.py"
+    items = [
+        call("Skill", {"skill": SKILL}, "1"),
+        call("Bash", {"command": f"python3 -I '{path}' ."}, "2"),
+        final(f"Ran {path}"),
+    ]
+    record = e2e.summarize(items, tmp_path, "out.drawio")
+    assert record["commands"] == ["python3 -I '<repo>/skills/x/scripts/find_templates.py' ."]
+    assert record["final_answer"] == "Ran <repo>/skills/x/scripts/find_templates.py"
+    assert str(e2e.REPO) not in json.dumps(record)

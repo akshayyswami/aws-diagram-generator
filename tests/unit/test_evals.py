@@ -720,3 +720,104 @@ def test_an_unreadable_trigger_record_is_a_problem(tmp_path: Path) -> None:
     (tmp_path / "skill-evals" / "last-run.json").write_text("{")
     _, problems = measure._skill_trigger(evals)
     assert any("cannot be read" in line for line in problems)
+
+
+# --- the recorded end-to-end run of the skill ---------------------------------------------------
+
+
+def make_e2e_tree(
+    root: Path, current: bool = True, failing: tuple[str, ...] = (), first: bool = False
+) -> Path:
+    """A skill tree and a record of two runs, in which the named checks fail."""
+    import run_trigger
+
+    evals = make_skill_tree(root, current=current)
+    names = ("skill_invoked", "found_templates_first", "file_written")
+    run = {"checks": {name: name not in failing for name in names}, "turns": 5, "cost_usd": 0.1}
+    record = {
+        "model": "model-1",
+        "date": "2026-12-21",
+        "descriptions_sha256": run_trigger.description_hash(root) if current else "0" * 16,
+        "cost_usd": 0.2,
+        "stopped_early": False,
+        "runs": [run, run],
+    }
+    (root / "skill-evals" / "last-e2e.json").write_text(json.dumps(record))
+    if first:
+        bad = {**run, "checks": {name: name != "found_templates_first" for name in names}}
+        (root / "skill-evals" / "first-e2e.json").write_text(
+            json.dumps({**record, "date": "2026-12-20", "cost_usd": 0.1, "runs": [bad, bad]})
+        )
+    return evals
+
+
+def test_no_e2e_record_means_nothing_to_report(tmp_path: Path) -> None:
+    results, problems = measure._skill_e2e(tmp_path / "evals")
+    assert results["skill_e2e_runs"] is None
+    assert results["skill_e2e_first_runs"] is None
+    assert problems == []
+
+
+def test_a_current_e2e_record_is_reported(tmp_path: Path) -> None:
+    results, problems = measure._skill_e2e(make_e2e_tree(tmp_path))
+    assert problems == []
+    assert results["skill_e2e_runs"] == 2
+    assert results["skill_e2e_runs_all_checks"] == 2
+    assert results["skill_e2e_checks"] == {
+        "file_written": 2,
+        "found_templates_first": 2,
+        "skill_invoked": 2,
+    }
+    assert results["skill_e2e_model"] == "model-1"
+    assert results["skill_e2e_date"] == "2026-12-21"
+    assert results["skill_e2e_cost_usd"] == 0.2
+    assert results["skill_e2e_current"] is True
+    assert results["skill_e2e_first_runs"] is None
+
+
+def test_the_first_e2e_record_is_kept_apart_from_the_latest(tmp_path: Path) -> None:
+    results, problems = measure._skill_e2e(make_e2e_tree(tmp_path, first=True))
+    assert problems == []
+    assert results["skill_e2e_runs_all_checks"] == 2
+    assert results["skill_e2e_first_runs"] == 2
+    assert results["skill_e2e_first_runs_all_checks"] == 0
+    assert results["skill_e2e_first_checks"] == {
+        "file_written": 2,
+        "found_templates_first": 0,
+        "skill_invoked": 2,
+    }
+    assert results["skill_e2e_first_date"] == "2026-12-20"
+    assert results["skill_e2e_first_cost_usd"] == 0.1
+
+
+def test_a_failed_e2e_check_is_counted_and_is_not_a_problem(tmp_path: Path) -> None:
+    evals = make_e2e_tree(tmp_path, failing=("found_templates_first",))
+    results, problems = measure._skill_e2e(evals)
+    assert problems == []
+    assert results["skill_e2e_runs_all_checks"] == 0
+    assert results["skill_e2e_checks"] == {
+        "file_written": 2,
+        "found_templates_first": 0,
+        "skill_invoked": 2,
+    }
+
+
+def test_an_e2e_record_for_another_description_is_stale(tmp_path: Path) -> None:
+    results, problems = measure._skill_e2e(make_e2e_tree(tmp_path, current=False))
+    assert results["skill_e2e_current"] is False
+    assert any("another description" in line for line in problems)
+
+
+def test_an_unreadable_e2e_record_is_a_problem(tmp_path: Path) -> None:
+    evals = make_e2e_tree(tmp_path)
+    (tmp_path / "skill-evals" / "last-e2e.json").write_text("{")
+    results, problems = measure._skill_e2e(evals)
+    assert any("last-e2e.json cannot be read" in line for line in problems)
+    assert results["skill_e2e_runs"] is None
+
+
+def test_an_unreadable_first_e2e_record_is_a_problem(tmp_path: Path) -> None:
+    evals = make_e2e_tree(tmp_path, first=True)
+    (tmp_path / "skill-evals" / "first-e2e.json").write_text("{")
+    _, problems = measure._skill_e2e(evals)
+    assert any("first-e2e.json cannot be read" in line for line in problems)

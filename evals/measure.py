@@ -60,6 +60,8 @@ RECORD = "baseline/layout-bakeoff.json"
 FROZEN_RECORD = "baseline/frozen-before-heldout.json"
 REDRAW_RECORD = "baseline/heldout-redraw.json"
 TRIGGER_RECORD = "skill-evals/last-run.json"
+E2E_RECORD = "skill-evals/last-e2e.json"
+E2E_FIRST_RECORD = "skill-evals/first-e2e.json"
 ROW_KEYS = ("boxes", "arrows", "overlaps", "crossings")
 
 # Floors for the headline numbers. A real drop trips CI; ordinary noise does not.
@@ -415,6 +417,65 @@ def _skill_trigger(evals: Path) -> tuple[dict[str, object], list[str]]:
     return results, problems
 
 
+def _e2e_facts(path: Path, prefix: str) -> tuple[dict[str, object], str | None]:
+    """The facts of one end-to-end record, and the description hash it was made for."""
+    results: dict[str, object] = {
+        f"{prefix}_runs": None,
+        f"{prefix}_runs_all_checks": None,
+        f"{prefix}_checks": None,
+        f"{prefix}_model": None,
+        f"{prefix}_date": None,
+        f"{prefix}_cost_usd": None,
+    }
+    if not path.exists():
+        return results, None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    runs: list[dict[str, Any]] = record["runs"]
+    names = sorted({name for run in runs for name in run["checks"]})
+    results.update(
+        {
+            f"{prefix}_runs": len(runs),
+            f"{prefix}_runs_all_checks": sum(all(run["checks"].values()) for run in runs),
+            f"{prefix}_checks": {
+                name: sum(1 for run in runs if run["checks"].get(name) is True) for name in names
+            },
+            f"{prefix}_model": str(record["model"]),
+            f"{prefix}_date": str(record["date"]),
+            f"{prefix}_cost_usd": float(record["cost_usd"]),
+        }
+    )
+    return results, str(record["descriptions_sha256"])
+
+
+def _skill_e2e(evals: Path) -> tuple[dict[str, object], list[str]]:
+    """The recorded end-to-end runs of the skill: how many runs passed each of their checks.
+
+    `last-e2e.json` is the latest run. `first-e2e.json`, when it exists, is the run made before the
+    skill was changed on purpose after a failed first run, and it stays as the record of that run.
+    A run that fails a check is a result, not a problem: the record says what happened and the
+    README says it too. CI only needs the records to be readable and the latest one to be for the
+    description that is in `skills/` now. It does not repeat the runs, which need a live model.
+    """
+    results: dict[str, object] = {"skill_e2e_current": None}
+    problems: list[str] = []
+    for prefix, name in (("skill_e2e", E2E_RECORD), ("skill_e2e_first", E2E_FIRST_RECORD)):
+        try:
+            facts, digest = _e2e_facts(evals.parent / name, prefix)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            facts, digest = _e2e_facts(evals.parent / "missing", prefix)[0], None
+            problems.append(f"{name} cannot be read")
+        results.update(facts)
+        if prefix == "skill_e2e" and digest is not None:
+            current = digest == run_trigger.description_hash(evals.parent)
+            results["skill_e2e_current"] = current
+            if not current:
+                problems.append(
+                    f"{name} is for another description than skills/ holds: run "
+                    "`uv run python evals/run_skill_e2e.py` (it needs the maintainer's go)"
+                )
+    return results, problems
+
+
 def _load_ledger(path: Path) -> tuple[dict[str, Any] | None, list[str]]:
     if not path.exists():
         return None, []
@@ -506,6 +567,8 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
     problems.extend(record_problems)
     trigger_results, trigger_problems = _skill_trigger(evals)
     problems.extend(trigger_problems)
+    e2e_results, e2e_problems = _skill_e2e(evals)
+    problems.extend(e2e_problems)
     redraw_results, redraw_problems, redraw_notes = _redraw(evals)
     problems.extend(redraw_problems)
     notes.extend(redraw_notes)
@@ -542,6 +605,7 @@ def _measure(evals: Path) -> tuple[dict[str, object], list[str], list[str]]:
         **frozen_results,
         **redraw_results,
         **trigger_results,
+        **e2e_results,
         **record_facts,
         "faults_allowed": report.allowed,
         "faults_caught": report.caught,
